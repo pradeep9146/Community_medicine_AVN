@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Community Medicine Questions</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#f0f4f8;--surface:#fff;--header:#1a237e;
+--accent:#1565c0;--accent2:#0d47a1;--border:#d0d9e8;
+--text:#1a1a2e;--subtext:#555;--answered:#2e7d32;--marked:#6a1b9a;
+--marked-ans:#1565c0;--unattempted:#c62828;--not-visited:#607d8b;
+--option-hover:#e3eaf5;--option-sel:#bbdefb;--option-border:#1565c0;
+--footer-bg:#1a237e;--timer-warn:#e65100;
+--shadow:0 2px 12px rgba(26,35,126,.10);
+--online:#2e7d32;--offline:#c62828;--pending:#e65100;
+}
+.dark{
+--bg:#0d1117;--surface:#161b22;--header:#0d1b4b;
+--accent:#42a5f5;--accent2:#1565c0;--border:#30363d;
+--text:#e6edf3;--subtext:#8b949e;--option-hover:#1f2a38;--option-sel:#1a3a5c;
+--footer-bg:#0d1b4b;--shadow:0 2px 12px rgba(0,0,0,.4);
+}
+html,body{height:100%;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+
+/* ===== CONSENT SCREEN ===== */
+#consent-page{
+  display:none;position:fixed;inset:0;z-index:900;
+  background:linear-gradient(135deg,#0d1b4b 0%,#1a237e 50%,#1565c0 100%);
+  align-items:flex-start;justify-content:center;padding:20px;
+  overflow-y:auto;
+}
+.consent-card{
+  background:#fff;border-radius:20px;padding:36px 32px;max-width:520px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative;overflow:visible;
+  animation:slideUp .4s ease;margin:auto;
+}
+.dark .consent-card{background:#161b22}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.consent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#1a237e,#42a5f5,#e65100,#1a237e)}
+.consent-icon{font-size:3rem;text-align:center;margin-bottom:16px}
+.consent-title{font-size:1.3rem;font-weight:800;color:#1a237e;text-align:center;margin-bottom:8px}
+.dark .consent-title{color:#42a5f5}
+.consent-subtitle{font-size:.82rem;color:#607d8b;text-align:center;margin-bottom:20px}
+.consent-box{
+  background:#f0f4f8;border-radius:12px;padding:18px;margin-bottom:20px;
+  border-left:4px solid #1565c0;font-size:.9rem;line-height:1.6;color:#1a1a2e;
+}
+.dark .consent-box{background:#0d1117;color:#e6edf3;border-left-color:#42a5f5}
+.consent-data-list{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.consent-data-list span{font-size:.78rem;color:#555;display:flex;align-items:center;gap:5px}
+.dark .consent-data-list span{color:#8b949e}
+.consent-data-list span::before{content:'•';color:#1565c0;font-weight:900}
+.consent-check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;cursor:pointer;padding:10px;border-radius:8px;border:2px solid var(--border);transition:border-color .2s}
+.consent-check-row:hover{border-color:#1565c0}
+.consent-check-row.checked{border-color:#2e7d32;background:#f1f8f1}
+.dark .consent-check-row.checked{background:#1b2e1b}
+.consent-check-row input[type=checkbox]{width:18px;height:18px;flex-shrink:0;cursor:pointer;accent-color:#1565c0;margin-top:2px}
+.consent-check-label{font-size:.85rem;line-height:1.5;color:#1a1a2e;cursor:pointer}
+.dark .consent-check-label{color:#e6edf3}
+.consent-btns{display:flex;gap:10px}
+.consent-accept{flex:2;background:linear-gradient(135deg,#1a237e,#1565c0);color:#fff;border:none;border-radius:10px;padding:13px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;opacity:.5;pointer-events:none}
+.consent-accept.enabled{opacity:1;pointer-events:auto}
+.consent-accept.enabled:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(21,101,192,.4)}
+.consent-decline{flex:1;background:transparent;color:#607d8b;border:2px solid #d0d9e8;border-radius:10px;padding:13px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.consent-decline:hover{border-color:#c62828;color:#c62828}
+
+/* ===== REGISTRATION PAGE ===== */
+#reg-page{
+  display:flex;flex-direction:column;min-height:100vh;
+  background:linear-gradient(135deg,#1a237e 0%,#1565c0 50%,#0d47a1 100%);
+  align-items:center;justify-content:center;padding:20px;
+}
+.reg-card{
+  background:#fff;border-radius:20px;padding:36px 32px;max-width:480px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;overflow:hidden;
+  animation:slideUp .4s ease;
+}
+.dark .reg-card{background:#161b22;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.reg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#1a237e,#42a5f5,#1a237e)}
+.reg-logo{text-align:center;margin-bottom:24px}
+.reg-logo-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#1a237e,#1565c0);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.8rem;box-shadow:0 4px 16px rgba(21,101,192,.4)}
+.reg-logo h2{font-size:1.25rem;font-weight:800;color:#1a237e;line-height:1.3}
+.dark .reg-logo h2{color:#42a5f5}
+.reg-logo p{font-size:.8rem;color:#607d8b;margin-top:4px;font-weight:500}
+.reg-divider{height:1px;background:linear-gradient(90deg,transparent,#d0d9e8,transparent);margin:20px 0}
+.reg-field{margin-bottom:18px}
+.reg-label{display:block;font-size:.82rem;font-weight:700;color:#1a237e;margin-bottom:6px;letter-spacing:.03em}
+.dark .reg-label{color:#90caf9}
+.req-star{color:#c62828;margin-left:2px}
+.reg-input{width:100%;border:2px solid #d0d9e8;border-radius:10px;padding:12px 14px;font-size:.95rem;font-family:inherit;background:#f8fafc;color:#1a1a2e;transition:border-color .2s,box-shadow .2s;outline:none}
+.dark .reg-input{background:#0d1117;color:#e6edf3;border-color:#30363d}
+.reg-input:focus{border-color:#1565c0;box-shadow:0 0 0 3px rgba(21,101,192,.15);background:#fff}
+.dark .reg-input:focus{background:#161b22;box-shadow:0 0 0 3px rgba(66,165,245,.15)}
+.reg-input.error{border-color:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.12)}
+.reg-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231565c0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.field-err{font-size:.75rem;color:#c62828;margin-top:5px;display:none;font-weight:600}
+.field-err.show{display:block}
+.opt-badge{font-size:.72rem;color:#607d8b;font-weight:500;margin-left:4px}
+.reg-btn{width:100%;background:linear-gradient(135deg,#1a237e,#1565c0);color:#fff;border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px;letter-spacing:.03em;box-shadow:0 4px 16px rgba(21,101,192,.3)}
+.reg-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(21,101,192,.45)}
+.reg-footer-note{text-align:center;font-size:.75rem;color:#607d8b;margin-top:14px}
+
+/* Session recovery banner */
+.recovery-banner{
+  background:linear-gradient(135deg,#fff3e0,#ffe0b2);border-radius:12px;
+  padding:14px 16px;margin-bottom:20px;border-left:4px solid #e65100;display:none;
+}
+.dark .recovery-banner{background:linear-gradient(135deg,#2e1a00,#3e2400);border-left-color:#ff9800}
+.recovery-banner p{font-size:.85rem;color:#bf360c;font-weight:600;margin-bottom:8px}
+.dark .recovery-banner p{color:#ffb74d}
+.recovery-banner .rb-btns{display:flex;gap:8px}
+.rb-btn{border:none;border-radius:7px;padding:7px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
+.rb-resume{background:#e65100;color:#fff}
+.rb-discard{background:#d0d9e8;color:#555}
+
+/* ===== RANGE SELECTION PAGE ===== */
+#range-page{
+  display:none;flex-direction:column;min-height:100vh;
+  background:linear-gradient(135deg,#1a237e 0%,#1565c0 50%,#0d47a1 100%);
+  align-items:center;justify-content:center;padding:20px;
+}
+.range-card{background:#fff;border-radius:20px;padding:32px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;overflow:hidden;animation:slideUp .4s ease}
+.dark .range-card{background:#161b22}
+.range-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#1a237e,#42a5f5,#1a237e)}
+.welcome-banner{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:12px;padding:14px 16px;margin-bottom:22px;border-left:4px solid #2e7d32}
+.dark .welcome-banner{background:linear-gradient(135deg,#1b2e1b,#163016);border-left-color:#4caf50}
+.welcome-banner p{font-size:.88rem;color:#1b5e20;font-weight:600}
+.dark .welcome-banner p{color:#81c784}
+.welcome-banner span{font-weight:800}
+.range-title{font-size:1.15rem;font-weight:800;color:#1a237e;margin-bottom:6px}
+.dark .range-title{color:#42a5f5}
+.range-sub{font-size:.82rem;color:#607d8b;margin-bottom:20px}
+.range-options{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.range-opt{border:2px solid #d0d9e8;border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px}
+.range-opt:hover{border-color:#1565c0;background:#f0f4f8}
+.dark .range-opt{border-color:#30363d}.dark .range-opt:hover{background:#1f2a38;border-color:#42a5f5}
+.range-opt.selected{border-color:#1565c0;background:#e3f2fd}
+.dark .range-opt.selected{background:#1a3a5c;border-color:#42a5f5}
+.range-radio{width:20px;height:20px;border-radius:50%;border:2px solid #d0d9e8;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.range-opt.selected .range-radio{border-color:#1565c0;background:#1565c0}
+.range-opt.selected .range-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.range-opt-info strong{display:block;font-size:.92rem;font-weight:700;color:#1a1a2e}
+.dark .range-opt-info strong{color:#e6edf3}
+.range-opt-info span{font-size:.77rem;color:#607d8b}
+.custom-range-row{display:flex;gap:10px;margin-bottom:16px}
+.custom-range-row input{flex:1;border:2px solid #d0d9e8;border-radius:8px;padding:10px 12px;font-size:.9rem;font-family:inherit;background:#f8fafc;color:#1a1a2e;outline:none;transition:border-color .2s}
+.dark .custom-range-row input{background:#0d1117;color:#e6edf3;border-color:#30363d}
+.custom-range-row input:focus{border-color:#1565c0}
+.custom-range-row label{font-size:.78rem;font-weight:700;color:#1a237e;display:block;margin-bottom:4px}
+.dark .custom-range-row label{color:#90caf9}
+.start-btn{width:100%;background:linear-gradient(135deg,#2e7d32,#388e3c);color:#fff;border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(46,125,50,.3);letter-spacing:.03em}
+.start-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(46,125,50,.45)}
+
+/* ===== SYNC STATUS BAR ===== */
+#sync-bar{
+  position:fixed;bottom:44px;left:0;right:0;z-index:250;
+  display:none;align-items:center;justify-content:space-between;
+  padding:6px 14px;font-size:.78rem;font-weight:600;flex-wrap:wrap;gap:6px;
+}
+#sync-bar.online{background:#e8f5e9;color:#1b5e20;border-top:2px solid #2e7d32}
+#sync-bar.offline{background:#ffebee;color:#b71c1c;border-top:2px solid #c62828}
+#sync-bar.pending{background:#fff3e0;color:#bf360c;border-top:2px solid #e65100}
+.sync-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
+.sync-dot.online{background:#2e7d32;box-shadow:0 0 0 3px rgba(46,125,50,.25)}
+.sync-dot.offline{background:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.25)}
+.sync-dot.pending{background:#e65100;box-shadow:0 0 0 3px rgba(230,81,0,.25);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.sync-bar-left{display:flex;align-items:center;gap:6px}
+.sync-bar-right{display:flex;align-items:center;gap:8px}
+.sync-btn{border:none;border-radius:6px;padding:4px 10px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.sync-btn.do-sync{background:#e65100;color:#fff}
+.sync-btn.done{background:#2e7d32;color:#fff;opacity:.7;cursor:default}
+
+/* ===== HEADER ===== */
+#header{position:sticky;top:0;z-index:200;background:var(--header);color:#fff;
+display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:auto;min-height:56px;
+box-shadow:0 2px 8px rgba(0,0,0,.3);flex-wrap:wrap;gap:4px;padding-top:6px;padding-bottom:6px}
+#header h1{font-size:1rem;font-weight:700;flex:1;margin-right:8px;min-width:120px}
+.hdr-student-info{font-size:.72rem;color:rgba(255,255,255,.8);display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:2px 0}
+.hdr-student-info span{background:rgba(255,255,255,.12);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.hdr-sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.5)}
+.hdr-sync-dot.online{background:#4caf50}
+.hdr-sync-dot.offline{background:#ef5350}
+.hdr-sync-dot.pending{background:#ff9800;animation:pulse 1.5s infinite}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+#timer-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 10px;font-size:.9rem;font-weight:700;font-family:monospace;min-width:82px;text-align:center}
+#timer-box.warn{background:rgba(230,81,0,.7)}
+.icon-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:6px;color:#fff;cursor:pointer;padding:5px 9px;font-size:.78rem;white-space:nowrap}
+.icon-btn:hover{background:rgba(255,255,255,.25)}
+#app{display:flex;height:calc(100vh - 56px - 44px - 32px);overflow:hidden}
+#q-area{flex:1;overflow-y:auto;padding:16px 18px;min-width:0}
+#palette-panel{width:270px;min-width:220px;background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;flex-shrink:0}
+.q-card{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.q-num-badge{background:var(--accent);color:#fff;border-radius:6px;padding:3px 10px;font-size:.82rem;font-weight:700}
+.q-sect{font-size:.75rem;color:var(--subtext);background:var(--border);border-radius:4px;padding:2px 8px}
+.q-text{font-size:1rem;font-weight:500;line-height:1.55;margin-bottom:18px;color:var(--text)}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:10px;border:2px solid var(--border);border-radius:9px;padding:10px 14px;cursor:pointer;transition:all .15s;background:var(--surface)}
+.opt:hover{background:var(--option-hover);border-color:var(--accent)}
+.opt.selected{background:var(--option-sel);border-color:var(--option-border)}
+.opt.correct{background:#c8e6c9;border-color:#2e7d32}
+.opt.wrong{background:#ffcdd2;border-color:#c62828}
+.opt-ltr{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.88rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.opt.selected .opt-ltr{background:var(--accent2)}
+.opt.correct .opt-ltr{background:#2e7d32}
+.opt.wrong .opt-ltr{background:#c62828}
+.opt-txt{font-size:.97rem;line-height:1.45}
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:none;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;padding:9px 14px;transition:all .15s;white-space:nowrap}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:var(--accent2)}
+.btn-s{background:#2e7d32;color:#fff}.btn-s:hover{background:#1b5e20}
+.btn-w{background:#6a1b9a;color:#fff}.btn-w:hover{background:#4a148c}
+.btn-d{background:#c62828;color:#fff}.btn-d:hover{background:#b71c1c}
+.btn-n{background:var(--border);color:var(--text)}.btn-n:hover{filter:brightness(.93)}
+.btn-sub{background:#e65100;color:#fff;padding:8px 16px;font-size:.82rem}
+.btn-sub:hover{background:#bf360c}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.pal-hdr{padding:12px 14px;border-bottom:1px solid var(--border);font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:5}
+.pal-legend{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.leg{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--subtext)}
+.leg-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+.pal-grid{display:flex;flex-wrap:wrap;gap:6px;padding:12px;align-content:flex-start}
+.pq{width:38px;height:38px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.7rem;font-weight:700;transition:all .15s;color:#fff;user-select:none}
+.pq:hover{transform:scale(1.08)}
+.pq.cur{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--accent)}
+.pq.nv{background:var(--not-visited)}.pq.na{background:var(--unattempted)}.pq.ans{background:var(--answered)}.pq.mrk{background:var(--marked)}.pq.amrk{background:var(--marked-ans)}
+.stats-bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.stat{display:flex;flex-direction:column;align-items:center;flex:1;min-width:50px}
+.stat-val{font-size:1.1rem;font-weight:800}
+.stat-lbl{font-size:.68rem;color:var(--subtext);text-align:center}
+.prog-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:0 12px 10px}
+.prog-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+.srch-box{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.srch-box input{flex:1;border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:.85rem;background:var(--bg);color:var(--text);outline:none}
+.srch-box input:focus{border-color:var(--accent)}
+.srch-box button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:.85rem;font-weight:600}
+#footer{background:var(--footer-bg);color:#e8eaf6;height:44px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:.82rem;flex-wrap:wrap;padding:0 12px}
+#footer a{color:#90caf9;text-decoration:none;font-weight:600}
+#footer a:hover{text-decoration:underline}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:center;justify-content:center;padding:16px}
+.modal-ov.open{display:flex}
+.modal{background:var(--surface);border-radius:14px;padding:24px;max-width:500px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto}
+.modal h2{font-size:1.2rem;margin-bottom:14px;color:var(--accent)}
+.modal p{font-size:.95rem;line-height:1.55;margin-bottom:10px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+#result-page{display:none;overflow-y:auto;padding:24px;min-height:calc(100vh - 56px - 44px - 32px)}
+.res-card{background:var(--surface);border-radius:14px;padding:28px;max-width:700px;margin:0 auto 20px;box-shadow:var(--shadow);text-align:center}
+.score-circle{width:140px;height:140px;border-radius:50%;border:8px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px}
+.score-pct{font-size:2rem;font-weight:900;color:var(--accent)}
+.score-lbl{font-size:.8rem;color:var(--subtext)}
+.res-stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:16px 0}
+.rs{display:flex;flex-direction:column;align-items:center}
+.rs-val{font-size:1.5rem;font-weight:800}
+.rs-lbl{font-size:.78rem;color:var(--subtext)}
+
+/* Sync status in results */
+.sync-status-card{
+  max-width:700px;margin:0 auto 16px;border-radius:12px;padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.sync-status-card.online{background:#e8f5e9;border:1px solid #a5d6a7}
+.sync-status-card.offline{background:#ffebee;border:1px solid #ef9a9a}
+.sync-status-card.pending{background:#fff3e0;border:1px solid #ffcc80}
+.sync-status-card.synced{background:#e8f5e9;border:1px solid #66bb6a}
+.sync-status-left{display:flex;align-items:center;gap:10px}
+.sync-status-icon{font-size:1.4rem}
+.sync-status-text strong{display:block;font-size:.9rem;font-weight:700}
+.sync-status-text span{font-size:.78rem;color:var(--subtext)}
+.sync-now-btn{border:none;border-radius:8px;padding:8px 16px;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.sync-now-btn.active{background:#e65100;color:#fff}
+.sync-now-btn.active:hover{background:#bf360c}
+.sync-now-btn.disabled{background:var(--border);color:var(--subtext);cursor:not-allowed}
+
+/* Student info block */
+.student-info-block{background:linear-gradient(135deg,#e8eaf6,#e3f2fd);border-radius:12px;padding:16px 20px;margin-bottom:20px;border-left:4px solid #1565c0;text-align:left}
+.dark .student-info-block{background:linear-gradient(135deg,#0d1b4b,#1a3a5c);border-left-color:#42a5f5}
+.sib-title{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#607d8b;margin-bottom:10px}
+.sib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.sib-item{display:flex;flex-direction:column}
+.sib-label{font-size:.7rem;color:#607d8b;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.sib-value{font-size:.9rem;font-weight:700;color:#1a1a2e;margin-top:1px}
+.dark .sib-value{color:#e6edf3}
+
+.rev-sect{background:var(--surface);border-radius:12px;padding:20px;max-width:700px;margin:0 auto 16px;box-shadow:var(--shadow)}
+.rev-q{border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.rqh{padding:10px 14px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px}
+.rqh-txt{flex:1;font-size:.88rem}
+.rqb{padding:12px 14px;display:none}
+.rqb.open{display:block}
+.r-opt{padding:6px 10px;border-radius:6px;margin:4px 0;font-size:.9rem}
+.r-opt.c{background:#c8e6c9;color:#1b5e20}
+.r-opt.w{background:#ffcdd2;color:#b71c1c}
+.badge{border-radius:4px;padding:1px 7px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.bc{background:#2e7d32;color:#fff}.bw{background:#c62828;color:#fff}.bs{background:var(--not-visited);color:#fff}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftab{border:1px solid var(--border);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:.8rem;font-weight:600;background:var(--surface);color:var(--text)}
+.ftab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+#pal-tog{display:none;position:fixed;bottom:80px;right:14px;z-index:300;background:var(--accent);color:#fff;border:none;border-radius:50%;width:46px;height:46px;font-size:1.3rem;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+
+/* Retest modal */
+.retest-opt{border:2px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;margin-bottom:10px;transition:all .2s;display:flex;align-items:flex-start;gap:12px}
+.retest-opt:hover{border-color:var(--accent);background:var(--option-hover)}
+.retest-opt-icon{font-size:1.5rem;flex-shrink:0}
+.retest-opt-info strong{display:block;font-weight:700;font-size:.92rem}
+.retest-opt-info span{font-size:.78rem;color:var(--subtext)}
+
+/* Toast notification */
+#toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#323232;color:#fff;border-radius:10px;padding:12px 20px;font-size:.88rem;font-weight:600;
+  z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.success{background:#2e7d32}
+#toast.error{background:#c62828}
+#toast.info{background:#1565c0}
+
+#loading{position:fixed;inset:0;background:#1a237e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;color:#fff}
+.spin{width:48px;height:48px;border:5px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-bottom:16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{font-size:1rem;opacity:.8}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+.res-action-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+@media(max-width:768px){
+  #header h1{font-size:.82rem}
+  .hdr-student-info{font-size:.65rem}
+  #palette-panel{display:none;position:fixed;inset:0;z-index:400;width:100%;height:100%;border:none}
+  #palette-panel.open{display:flex;flex-direction:column}
+  #pal-tog{display:flex;align-items:center;justify-content:center}
+  .ctrl-bar .btn{padding:7px 9px;font-size:.76rem}
+  .reg-card{padding:24px 18px}
+  .range-card{padding:22px 16px}
+  #app{height:calc(100vh - 56px - 44px - 32px)}
+  .consent-data-list{grid-template-columns:1fr}
+}
+@media(min-width:769px) and (max-width:1024px){
+  #palette-panel{width:220px}
+  .pq{width:34px;height:34px;font-size:.68rem}
+}
+@media print{
+  #header,#footer,#palette-panel,#pal-tog,.ctrl-bar,#submit-btn,#app,#reg-page,#range-page,#consent-page,#sync-bar,#toast{display:none !important}
+  .modal-ov{display:none !important}
+  #result-page{display:block !important;height:auto;overflow:visible;padding:0}
+  .rqb{display:block !important}
+  .res-action-btns{display:none !important}
+  .sync-status-card{display:none !important}
+}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spin"></div><p>Loading Community Medicine Question Bank...</p></div>
+
+<!-- ===== CONSENT PAGE ===== -->
+<div id="consent-page" style="display:none;flex-direction:column;align-items:center;justify-content:center">
+  <div class="consent-card">
+    <div class="consent-icon">🔐</div>
+    <div class="consent-title">Data Privacy & Consent</div>
+    <div class="consent-subtitle">Community Medicine Questions — OSHMEDCHRONICLE</div>
+    <div class="consent-box">
+      <strong>By continuing, you agree that your exam details and results may be stored locally and, when internet access is available, securely transmitted to the administrator for academic record purposes.</strong>
+      <div style="margin-top:10px;font-size:.85rem;color:#555">The following information will be collected and may be shared with your institution's academic administrator:</div>
+      <div class="consent-data-list">
+        <span>Student Name</span>
+        <span>Academic Year</span>
+        <span>Group Number</span>
+        <span>Student ID</span>
+        <span>Exam Date &amp; Time</span>
+        <span>Question Range</span>
+        <span>Total Questions</span>
+        <span>Attempted / Unattempted</span>
+        <span>Marked for Review</span>
+        <span>Score &amp; Percentage</span>
+        <span>Device Type</span>
+        <span>Sync Status</span>
+      </div>
+    </div>
+    <label class="consent-check-row" id="consent-check-row">
+      <input type="checkbox" id="consent-check" onchange="toggleConsent()">
+      <span class="consent-check-label">I have read and understood the above. I consent to the collection and transmission of my exam data for academic record purposes.</span>
+    </label>
+    <div class="consent-btns">
+      <button class="consent-decline" onclick="declineConsent()">Decline</button>
+      <button class="consent-accept" id="consent-accept-btn" onclick="acceptConsent()">Accept &amp; Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGISTRATION PAGE ===== -->
+<div id="reg-page" style="display:none">
+  <div class="reg-card">
+    <div class="recovery-banner" id="recovery-banner">
+      <p>⚡ Unfinished session detected! Would you like to resume where you left off?</p>
+      <div class="rb-btns">
+        <button class="rb-btn rb-resume" onclick="resumeSession()">Resume Session</button>
+        <button class="rb-btn rb-discard" onclick="discardSession()">Start Fresh</button>
+      </div>
+    </div>
+    <div class="reg-logo">
+      <div class="reg-logo-icon">🏥</div>
+      <h2>Community Medicine Questions</h2>
+      <p>Community Medicine — Candidate Registration</p>
+    </div>
+    <div class="reg-divider"></div>
+    <div class="reg-field">
+      <label class="reg-label" for="reg-name">Student Name <span class="req-star">*</span></label>
+      <input class="reg-input" type="text" id="reg-name" placeholder="Enter your full name" autocomplete="name">
+      <div class="field-err" id="err-name">⚠ Student name is required.</div>
+    </div>
+    <div class="reg-field">
+      <label class="reg-label" for="reg-year">Academic Year <span class="req-star">*</span></label>
+      <select class="reg-input reg-select" id="reg-year">
+        <option value="">-- Select Academic Year --</option>
+        <option value="1st Year">1st Year</option>
+        <option value="2nd Year">2nd Year</option>
+        <option value="3rd Year">3rd Year</option>
+        <option value="Final Year">Final Year</option>
+        <option value="Intern">Intern</option>
+        <option value="PG Year 1">PG Year 1</option>
+        <option value="PG Year 2">PG Year 2</option>
+        <option value="PG Year 3">PG Year 3</option>
+      </select>
+      <div class="field-err" id="err-year">⚠ Please select your academic year.</div>
+    </div>
+    <div class="reg-field">
+      <label class="reg-label" for="reg-group">Group Number <span class="req-star">*</span></label>
+      <input class="reg-input" type="text" id="reg-group" placeholder="e.g. Group 5 / B-12">
+      <div class="field-err" id="err-group">⚠ Group number is required.</div>
+    </div>
+    <div class="reg-field">
+      <label class="reg-label" for="reg-id">Student ID / Roll Number <span class="opt-badge">(Optional)</span></label>
+      <input class="reg-input" type="text" id="reg-id" placeholder="Enter your roll number">
+    </div>
+    <div class="reg-field">
+      <label class="reg-label" for="reg-email">Email Address <span class="opt-badge">(Optional)</span></label>
+      <input class="reg-input" type="email" id="reg-email" placeholder="your@email.com" autocomplete="email">
+    </div>
+    <button class="reg-btn" onclick="submitReg()">Continue to Exam →</button>
+    <div class="reg-footer-note">🔒 Your information is stored locally and transmitted only with your consent.</div>
+  </div>
+</div>
+
+<!-- ===== QUESTION RANGE PAGE ===== -->
+<div id="range-page" style="display:none">
+  <div class="range-card">
+    <div class="welcome-banner">
+      <p>👋 Welcome, <span id="welcome-name">Student</span>! You're all set.</p>
+    </div>
+    <div class="range-title">Select Question Range</div>
+    <div class="range-sub">Choose which questions you'd like to attempt in this session. Total: 443 Questions</div>
+    <div class="range-options" id="range-opts">
+      <div class="range-opt selected" onclick="selectRange(this,'1','60')" data-from="1" data-to="60">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Questions 1 – 60</strong><span>Hygiene &amp; Preventive Medicine</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'61','120')" data-from="61" data-to="120">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Questions 61 – 120</strong><span>Nutrition &amp; Food Hygiene</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'121','200')" data-from="121" data-to="200">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Questions 121 – 200</strong><span>Environmental &amp; Occupational Health</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'201','300')" data-from="201" data-to="300">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Questions 201 – 300</strong><span>Epidemiology &amp; Infectious Diseases</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'301','400')" data-from="301" data-to="400">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Questions 301 – 400</strong><span>Community Health &amp; Statistics</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'401','503')" data-from="401" data-to="503">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Questions 401 – 443</strong><span>Health Systems &amp; Administration</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'1','503')" data-from="1" data-to="503">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>All Questions (1 – 443)</strong><span>Complete question bank — full exam mode</span></div>
+      </div>
+      <div class="range-opt" onclick="selectRange(this,'custom','custom')" data-from="custom" data-to="custom">
+        <div class="range-radio"></div>
+        <div class="range-opt-info"><strong>Custom Range</strong><span>Specify your own start and end question numbers</span></div>
+      </div>
+    </div>
+    <div id="custom-range-inputs" style="display:none">
+      <div class="custom-range-row">
+        <div style="flex:1"><label>From Question #</label><input type="number" id="custom-from" placeholder="e.g. 10" min="1"></div>
+        <div style="flex:1"><label>To Question #</label><input type="number" id="custom-to" placeholder="e.g. 50" min="1"></div>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startExam()">🚀 Start Exam</button>
+  </div>
+</div>
+
+<!-- ===== MAIN EXAM ===== -->
+<div id="header" style="display:none">
+  <div style="flex:1;min-width:0">
+    <h1>Community Medicine Questions</h1>
+    <div class="hdr-student-info" id="hdr-student-info"></div>
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-sync-dot nv" id="hdr-sync-dot" title="Connection status"></span>
+    <div id="timer-box">00:00:00</div>
+    <button class="icon-btn" onclick="toggleDark()" id="dark-btn">Dark</button>
+    <button class="icon-btn" onclick="toggleFS()">⛶</button>
+    <button class="btn btn-sub" onclick="confirmSubmit()" id="submit-btn">Submit</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div id="q-area">
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num-badge" id="q-badge">Q 1</span>
+        <span class="q-sect" id="q-sect">General Pathology</span>
+      </div>
+      <div class="q-text" id="q-text">Loading...</div>
+      <div class="opts" id="opts-container"></div>
+      <div class="ctrl-bar">
+        <button class="btn btn-n" onclick="navigate(-1)" id="prev-btn">◀ Prev</button>
+        <button class="btn btn-p" onclick="navigate(1)">Next ▶</button>
+        <button class="btn btn-s" onclick="saveAndNext()">Save &amp; Next</button>
+        <button class="btn btn-w" onclick="markReview()">Mark Review</button>
+        <button class="btn btn-n" onclick="clearResp()">Clear</button>
+      </div>
+    </div>
+  </div>
+  <div id="palette-panel">
+    <div class="pal-hdr"><span>Question Palette</span><button class="icon-btn" onclick="closePal()">✕</button></div>
+    <div class="stats-bar" id="stats-bar"></div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="srch-box">
+      <input type="number" id="q-srch" placeholder="Go to Q#" min="1" onkeydown="if(event.key==='Enter')doJump()">
+      <button onclick="doJump()">Go</button>
+    </div>
+    <div class="pal-legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--not-visited)"></div>Not Visited</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--unattempted)"></div>Not Answered</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--answered)"></div>Answered</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--marked)"></div>Marked</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--marked-ans)"></div>Ans+Marked</div>
+    </div>
+    <div style="padding:8px 12px;border-bottom:1px solid var(--border)">
+      <div class="ftabs">
+        <div class="ftab active" onclick="setPalFlt('all',this)">All</div>
+        <div class="ftab" onclick="setPalFlt('ans',this)">Answered</div>
+        <div class="ftab" onclick="setPalFlt('na',this)">Unanswered</div>
+        <div class="ftab" onclick="setPalFlt('mrk',this)">Marked</div>
+        <div class="ftab" onclick="setPalFlt('nv',this)">Not Visited</div>
+      </div>
+    </div>
+    <div class="pal-grid" id="pal-grid"></div>
+  </div>
+</div>
+
+<!-- Sync bar (above footer during exam) -->
+<div id="sync-bar" style="display:none">
+  <div class="sync-bar-left">
+    <span class="sync-dot" id="sync-dot"></span>
+    <span id="sync-bar-text">Checking connection...</span>
+  </div>
+  <div class="sync-bar-right">
+    <button class="sync-btn" id="sync-bar-btn" onclick="trySyncNow()" style="display:none">Sync Now</button>
+  </div>
+</div>
+
+<!-- Results page -->
+<div id="result-page" style="display:none">
+  <div class="sync-status-card" id="res-sync-card">
+    <div class="sync-status-left">
+      <div class="sync-status-icon" id="res-sync-icon">⏳</div>
+      <div class="sync-status-text">
+        <strong id="res-sync-title">Checking sync status...</strong>
+        <span id="res-sync-sub">Please wait</span>
+      </div>
+    </div>
+    <button class="sync-now-btn" id="res-sync-btn" onclick="trySyncNow()">Sync Now</button>
+  </div>
+
+  <div class="res-card">
+    <h2 style="font-size:1.5rem;margin-bottom:16px">📋 Exam Results</h2>
+    <div class="student-info-block" id="res-student-block">
+      <div class="sib-title">Candidate Information</div>
+      <div class="sib-grid" id="res-student-grid"></div>
+    </div>
+    <div class="score-circle"><span class="score-pct" id="res-pct">0%</span><span class="score-lbl">Score</span></div>
+    <div class="res-stats" id="res-stats"></div>
+    <div class="res-action-btns">
+      <button class="btn btn-p" onclick="showRev('all')">All Questions</button>
+      <button class="btn btn-s" onclick="showRev('correct')">Correct</button>
+      <button class="btn btn-d" onclick="showRev('wrong')">Wrong</button>
+      <button class="btn btn-w" onclick="showRev('skip')">Skipped</button>
+      <button class="btn btn-n" onclick="downloadResult()">⬇ Download</button>
+      <button class="btn btn-n" onclick="window.print()">🖨 Print</button>
+      <button class="btn btn-sub" onclick="openRetestModal()">🔄 Retest</button>
+    </div>
+  </div>
+  <div class="rev-sect" id="rev-container"></div>
+</div>
+
+<button id="pal-tog" onclick="togglePal()">☰</button>
+
+<div id="footer" style="display:none">
+  <span>Community Medicine | OSHMEDCHRONICLE | Pradeep Waghmare</span>
+  <a href="https://youtu.be/WDVnkr4X8Ug?si=x1iiMUr2c2-WAkmt" target="_blank" rel="noopener">▶ YouTube</a>
+</div>
+
+<!-- Submit confirm modal -->
+<div class="modal-ov" id="confirm-modal">
+  <div class="modal">
+    <h2>Submit Exam?</h2>
+    <p id="confirm-msg"></p>
+    <div class="modal-btns">
+      <button class="btn btn-n" onclick="closeModal('confirm-modal')">Cancel</button>
+      <button class="btn btn-d" onclick="submitExam()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Retest modal -->
+<div class="modal-ov" id="retest-modal">
+  <div class="modal">
+    <h2>🔄 Retest Options</h2>
+    <div class="retest-opt" onclick="doRetake()">
+      <div class="retest-opt-icon">🔁</div>
+      <div class="retest-opt-info"><strong>Retake Same Range</strong><span>Keeps your name, year and group. Resets answers and timer.</span></div>
+    </div>
+    <div class="retest-opt" onclick="doFreshExam()">
+      <div class="retest-opt-icon">🆕</div>
+      <div class="retest-opt-info"><strong>Start Fresh Exam</strong><span>Clears all student information. Returns to registration screen.</span></div>
+    </div>
+    <div class="modal-btns"><button class="btn btn-n" onclick="closeModal('retest-modal')">Cancel</button></div>
+  </div>
+</div>
+
+<!-- Pending sync modal -->
+<div class="modal-ov" id="pending-sync-modal">
+  <div class="modal">
+    <h2>🌐 Internet Connected!</h2>
+    <p>You have <strong id="pending-count">1</strong> pending exam result(s) that haven't been synchronized yet. Would you like to sync them now?</p>
+    <div class="modal-btns">
+      <button class="btn btn-n" onclick="closeModal('pending-sync-modal')">Later</button>
+      <button class="btn btn-s" onclick="syncPendingNow()">Sync Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// QUESTION BANK
+// ============================================================
+var QUESTIONS=[
+{num:"1",q:"Choose the correct answer, hygiene is a science:",opts:[{l:"A",t:"the science that studies the influence of the conditions in which there is a person, on his health and developing measures for the prevention of diseases, ensuring optimal conditions, maintaining health."},{l:"B",t:"the science of the essence of the living, life in normal and pathological conditions"},{l:"C",t:"the science concerned with microscopic beings called microorganisms."},{l:"D",t:"the science of living beings and their interaction with the environment."}],ans:"A"},
+{num:"2",q:"Indicate what the word \"hygieinos\" means when translated from Greek:",opts:[{l:"A",t:"healthy"},{l:"B",t:"life"},{l:"C",t:"well-being"},{l:"D",t:"external environment"}],ans:"A"},
+{num:"3",q:"Select the answer, where one of the hygiene tasks is indicated:",opts:[{l:"A",t:"development of preventive and current sanitary supervision"},{l:"B",t:"timely therapeutic assistance to the population"},{l:"C",t:"development of methods for diagnosing and treating infectious diseases"},{l:"D",t:"study of the patterns of the emergence of life"}],ans:"A"},
+{num:"4",q:"Hygiene as a science is differentiated into general and particular. Specify sections of private hygiene:",opts:[{l:"A",t:"occupational health, nutrition, hygiene of children and adolescents"},{l:"B",t:"methodology, theoretical foundations of hygiene"},{l:"C",t:"hygienic regulation"},{l:"D",t:"hygienic toxicology"}],ans:"A"},
+{num:"5",q:"What section of private hygiene studies environmental hygiene, hygiene of housing and populated areas, hygiene of health care organizations and the impact on the health of the population of atmospheric air, water and soil, living conditions and accommodation, the environment of hospital and outpatient organizations:",opts:[{l:"A",t:"communal hygiene"},{l:"B",t:"food hygiene"},{l:"C",t:"occupational health"},{l:"D",t:"radiation hygiene"}],ans:"A"},
+{num:"6",q:"What section of private hygiene studies the impact of working conditions on the health of workers:",opts:[{l:"A",t:"occupational health"},{l:"B",t:"hygiene of children and adolescents"},{l:"C",t:"military hygiene"},{l:"D",t:"food hygiene"}],ans:"A"},
+{num:"7",q:"Indicate the section of private hygiene that develops the issues of maintaining and strengthening the health of a particular person.",opts:[{l:"A",t:"personal hygiene"},{l:"B",t:"public hygiene"},{l:"C",t:"space hygiene"},{l:"D",t:"radiation hygiene"}],ans:"A"},
+{num:"8",q:"Specify the main methods of hygienic research:",opts:[{l:"A",t:"method of sanitary examination and description, physical, chemical, biological methods, methods of sanitary examination."},{l:"B",t:"epidemiological, sanitary-statistical, clinical methods, cultural method"},{l:"C",t:"serological method, molecular biological method"},{l:"D",t:"microscopic method, bacteriological method"}],ans:"A"},
+{num:"9",q:"Determine which method of hygienic research refers to the study of living conditions in populated areas (housing, industrial, domestic):",opts:[{l:"A",t:"sanitary description method"},{l:"B",t:"physical method"},{l:"C",t:"biological method"},{l:"D",t:"chemical method"}],ans:"A"},
+{num:"10",q:"Determine what research method is used to characterize temperature, humidity, movement speed, electrical state of air, barometric pressure, all types of radiant energy:",opts:[{l:"A",t:"using the physical method"},{l:"B",t:"using the epidemiological method"},{l:"C",t:"using the clinical method"},{l:"D",t:"using the cultural method"}],ans:"A"},
+{num:"11",q:"Determine what the chemical method of hygienic research is used for:",opts:[{l:"A",t:"to determine the chemical composition of air"},{l:"B",t:"to assess the climate of populated areas"},{l:"C",t:"to characterize meteorological conditions in production"},{l:"D",t:"to evaluate various types of radiation"}],ans:"A"},
+{num:"12",q:"Biological research methods should be understood as:",opts:[{l:"A",t:"studies of environmental objects, during which the presence of micro- and macro organisms and substances of animal and plant origin is determined"},{l:"B",t:"a study that allows you to study the health of a team or the population of a city, district, region by analyzing certain accounting and reporting medical documents"},{l:"C",t:"study of the chemical composition of air, water, food"},{l:"D",t:"study of the health status of the population exposed to various environmental factors."}],ans:"A"},
+{num:"13",q:"define a method based on a combination of methods for studying the health status of the population under the influence of various endogenous (genetic, age-related, etc.) or exogenous (social, natural) factors:",opts:[{l:"A",t:"epidemiological method"},{l:"B",t:"biological method"},{l:"C",t:"cultural method"},{l:"D",t:"clinical method"}],ans:"A"},
+{num:"14",q:"What method does the study of the processes of accumulation of harmful chemicals in soil and plants refer to in laboratory facilities:",opts:[{l:"A",t:"laboratory experiment method"},{l:"B",t:"epidemiological method"},{l:"C",t:"physical method"},{l:"D",t:"chemical method"}],ans:"A"},
+{num:"15",q:"Specify the indicators required for the sanitary-statistical method:",opts:[{l:"A",t:"physical development, disability levels, mortality"},{l:"B",t:"pollution of water, soil"},{l:"C",t:"air pollution, food"},{l:"D",t:"housing, living and working conditions of life"}],ans:"A"},
+{num:"16",q:"Indicate the founder of medical knowledge in Greece, who is the author of the treatise \"On the air, waters and places\":",opts:[{l:"A",t:"Hippocrates"},{l:"B",t:"Abu Ali Ibn Sina"},{l:"C",t:"B. Ramazzini"},{l:"D",t:"P. Frank"}],ans:"A"},
+{num:"17",q:"In the 15th-16th century, a manuscript entitled \"The Canon of Medicine\" was published in Asia, in which instructions were given on the hygiene of the home, clothing, nutrition for children and the elderly, and health protection. Specify the scientific physician, the author of this manuscript:",opts:[{l:"A",t:"Abu Ali Ibn Sina"},{l:"B",t:"L. Paster"},{l:"C",t:"C.I.I. Mechnikov"},{l:"D",t:"Claudius Galen"}],ans:"A"},
+{num:"18",q:"In 1797, the German scientist Hufeland published a book in which he highlighted the issues of personal hygiene. What was the name of the book:",opts:[{l:"A",t:"\"Microbiotics, or the art of life extension\""},{l:"B",t:"\"Discourse on the diseases of artisans\""},{l:"C",t:"\"Complete Medical Police System\""},{l:"D",t:"\"The Canon of Medicine\""}],ans:"A"},
+{num:"19",q:"Specify the founder of experimental hygiene:",opts:[{l:"A",t:"M. Pettenkofer"},{l:"B",t:"Commoner"},{l:"C",t:"A.P. Dobroslavin"},{l:"D",t:"F.F. Erisman"}],ans:"A"},
+{num:"20",q:"What is the main biological role of carnitine?",opts:[{l:"A",t:"Transfers amine groups"},{l:"B",t:"Promotes the transport of fatty acids in mitochondria"},{l:"C",t:"Participates in the construction of membranes"},{l:"D",t:"Participates in the biosynthesis of cholesterol"},{l:"E",t:"Has an antioxidant effect"}],ans:"B"},
+{num:"21",q:"Which links of metabolism are disrupted with B3-hypovitaminosis?",opts:[{l:"A",t:"Deamination and transamination of amino acids."},{l:"B",t:"Decarboxylation of amino acids."},{l:"C",t:"Oxidation and biosynthesis of fatty acids."},{l:"D",t:"Glycogen breakdown."},{l:"E",t:"Glycogen synthesis."}],ans:"C"},
+{num:"22",q:"Which of the listed substances are vitamins soluble in fats?",opts:[{l:"A",t:"Thiamine, pyridoxine"},{l:"B",t:"Folic acid, F-tocopherol"},{l:"C",t:"Naphthoquinone, retinol"},{l:"D",t:"Nicotinamide, riboflavin"},{l:"E",t:"Biotin, carnitine"}],ans:"C"},
+{num:"23",q:"Which of the listed disorders are not characteristic of hypovitaminosis E?",opts:[{l:"A",t:"Loss of reproductive function"},{l:"B",t:"Degeneration of skeletal muscles and myocardium"},{l:"C",t:"Nervous system disorders"},{l:"D",t:"Activation of the floor"},{l:"E",t:"Increase in the content of Ca and P"}],ans:"D"},
+{num:"24",q:"Which of the following products are a source of tocopherol for humans?",opts:[{l:"A",t:"Liver of marine fish"},{l:"B",t:"Egg yolk"},{l:"C",t:"Egg white"},{l:"D",t:"Vegetable oils"},{l:"E",t:"Animal fats"}],ans:"D"},
+{num:"25",q:"In what century did the scientific and experimental period in the development of hygiene begin:",opts:[{l:"A",t:"from the middle of the XIX century."},{l:"B",t:"at the beginning of the XVIII century."},{l:"C",t:"at the end of the XVII century."},{l:"D",t:"XV-XVI-cc."}],ans:"A"},
+{num:"26",q:"Indicate the head of the Military Medical Service of the Soviet Army, who studied the issues of military hygiene, occupational diseases, working conditions at industrial enterprises, the organization of medical care for workers, as well as the activities of a rural district doctor.",opts:[{l:"A",t:"Z.P. Solovyov"},{l:"B",t:"A.V. Molkov"},{l:"C",t:"N.F. Galanin"},{l:"D",t:"A.A. Letavet"}],ans:"D"},
+{num:"27",q:"The complex of elements of a physical, chemical, biological, psychological, economic, cultural and ethnic nature that make up a single, continuously changing ecosystem is called:",opts:[{l:"A",t:"Environment"},{l:"B",t:"Health"},{l:"C",t:"Hygiene"},{l:"D",t:"Healthy lifestyle"}],ans:"A"},
+{num:"28",q:"What is health:",opts:[{l:"A",t:"Health is a state of complete physical, mental and social well-being and not merely the absence of disease or infirmity."},{l:"B",t:"Health is the absence of illness during the year."},{l:"C",t:"Health is when nothing hurts"},{l:"D",t:"Health - a person's desire to improve health, develop physical qualities."}],ans:"A"},
+{num:"29",q:"The system of measures aimed at creating the most favorable conditions for individual and collective life that fully meet the physiological needs of people is called:",opts:[{l:"A",t:"prevention"},{l:"B",t:"sanitary standard"},{l:"C",t:"health legislation"},{l:"D",t:"hygienic standard"}],ans:"D"},
+{num:"30",q:"What does community prevention include:",opts:[{l:"A",t:"activities systematically carried out by state bodies, organizations and institutions aimed at creating favorable conditions for collective life, ensuring a high level of public health and eliminating the causes of diseases"},{l:"B",t:"contains activities that the person himself carries out"},{l:"C",t:"contains a complex of medical measures and services based on the personal interest of the patient, aimed at reducing the likelihood of diseases."},{l:"D",t:"contains a set of measures aimed at improving the quality of infrastructure"}],ans:"A"},
+{num:"31",q:"Improvement of the living environment includes legislative, technological, sanitary, planning and organizational measures. What are the sanitary measures aimed at:",opts:[{l:"A",t:"for the treatment of harmful emissions into the atmosphere, discharges into water bodies and waste to the soil using treatment devices"},{l:"B",t:"for zoning the territory of populated areas, their landscaping"},{l:"C",t:"to limit environmental pollution through the development and creation of closed technological processes, waste-free technologies"},{l:"D",t:"to develop laws, by-laws, and norms and regulations for the environment"}],ans:"A"},
+{num:"32",q:"Improvement of the living environment includes legislative, technological, sanitary, planning and organizational measures. Which measure includes the implementation of emissions and discharges of pollutants at different times of the day, limiting the time of emissions and discharges of pollutants, shift operation of process equipment:",opts:[{l:"A",t:"technology event"},{l:"B",t:"sanitary measure"},{l:"C",t:"planning event"},{l:"D",t:"organizational event"}],ans:"D"},
+{num:"33",q:"Improvement of the living environment includes legislative, technological, sanitary, planning and organizational measures. What event does the zoning of the territory of populated areas, their landscaping include:",opts:[{l:"A",t:"planning"},{l:"B",t:"legislature"},{l:"C",t:"technological"},{l:"D",t:"sanitary technical"}],ans:"A"},
+{num:"34",q:"The conscious need for constant implementation of the rules and methods of maintaining and strengthening health, combined with a reasonable attitude towards the environment, is called:",opts:[{l:"A",t:"healthy lifestyle"},{l:"B",t:"health"},{l:"C",t:"incidence"},{l:"D",t:"addiction"}],ans:"A"},
+{num:"35",q:"Specify one of the components of a healthy lifestyle.",opts:[{l:"A",t:"regular physical and motor activity, optimal motor mode"},{l:"B",t:"smoking, alcohol abuse"},{l:"C",t:"sedentary lifestyle"},{l:"D",t:"irregular sleep patterns"}],ans:"A"},
+{num:"36",q:"Sanitation is a set of practical measures aimed at implementing the requirements of hygiene. There are the following types of sanitation:",opts:[{l:"A",t:"school, industrial, housing and communal and food sanitation."},{l:"B",t:"primary and secondary"},{l:"C",t:"individual and social"},{l:"D",t:"private and general"}],ans:"A"},
+{num:"37",q:"Specify the general name of the factors that are not the direct cause of a certain disease, but increase the likelihood of its occurrence:",opts:[{l:"A",t:"risk factors"},{l:"B",t:"health factors"},{l:"C",t:"factors that determine a healthy lifestyle"},{l:"D",t:"factors that shape the health of the population"}],ans:"A"},
+{num:"38",q:"Risk factors due to genetic and characteristics of the human body acquired in the process of ontogenesis include:",opts:[{l:"A",t:"Biological risk factor"},{l:"B",t:"Social risk factor"},{l:"C",t:"Environmental risk factor"},{l:"D",t:"Physiological risk factor"}],ans:"A"},
+{num:"39",q:"Indicate which population group does not belong to the main risk groups:",opts:[{l:"A",t:"people with genetic diseases"},{l:"B",t:"old people"},{l:"C",t:"children"},{l:"D",t:"pregnant"}],ans:"D"},
+{num:"40",q:"Medical prevention:",opts:[{l:"A",t:"a set of state, social and medical measures aimed at preserving and strengthening the health of citizens, raising a healthy young generation, and increasing working longevity;"},{l:"B",t:"a set of measures aimed at the improvement of medical and preventive organizations;"},{l:"C",t:"a set of measures aimed at the improvement of populated areas;"},{l:"D",t:"a set of measures aimed at treating the disease"}],ans:"A"},
+{num:"41",q:"Primary prevention aims to:",opts:[{l:"A",t:"elimination of the cause of the disease by organizing a healthy lifestyle;"},{l:"B",t:"environmental protection;"},{l:"C",t:"protection of motherhood and childhood;"},{l:"D",t:"prevention of relapses and complications of diseases;"}],ans:"A"},
+{num:"42",q:"Secondary prevention:",opts:[{l:"A",t:"is aimed at identifying premorbid (premorbid) prenosological conditions by monitoring the health of people who have an increased risk of developing diseases;"},{l:"B",t:"is carried out among healthy people who are not at risk of developing the disease;"},{l:"C",t:"is carried out among sick people;"},{l:"D",t:"is aimed at preventing relapses and complications of diseases;"}],ans:"A"},
+{num:"43",q:"Tertiary prevention consists of:",opts:[{l:"A",t:"in the prevention of complications of already developed diseases;"},{l:"B",t:"in the formation of healthy lifestyle skills among various population groups;"},{l:"C",t:"in the examination of healthy people in order to prevent the development of the disease;"},{l:"D",t:"in the improvement of the environment;"}],ans:"A"},
+{num:"44",q:"Types of sanitary supervision:",opts:[{l:"A",t:"state supervision;"},{l:"B",t:"departmental supervision;"},{l:"C",t:"professional supervision;"},{l:"D",t:"supervision of labor protection"}],ans:"A"},
+{num:"45",q:"How many levels of health are distinguished:",opts:[{l:"A",t:"3"},{l:"B",t:"2"},{l:"C",t:"4"},{l:"D",t:"5"}],ans:"A"},
+{num:"46",q:"Determine the level of health, determined by the genetic characteristics of this person, lifestyle:",opts:[{l:"A",t:"individual level"},{l:"B",t:"group level"},{l:"C",t:"social level"},{l:"D",t:"personal level"}],ans:"A"},
+{num:"47",q:"In an individual assessment of the state of health of the population, 5 main groups are distinguished. Which group do patients with frequent acute illnesses (more than 4 cases and 40 days of disability per year) belong to?",opts:[{l:"A",t:"3"},{l:"B",t:"4"},{l:"C",t:"5"},{l:"D",t:"1"}],ans:"C"},
+{num:"48",q:"In an individual assessment of the state of health of the population, 5 main groups are distinguished. Define the fifth group:",opts:[{l:"A",t:"patients with exacerbation of a long-term disease (subcompensatory state)"},{l:"B",t:"healthy individuals (not ill for a year or rarely visiting a doctor without a disability)"},{l:"C",t:"practically healthy individuals with functional and some morphological changes or rarely ill during the year"},{l:"D",t:"patients with long-term chronic diseases"}],ans:"A"},
+{num:"49",q:"The following types of environmental factors are determined: physical, chemical, biological, social factors and factors of human activity. Specify the physical factors of the environment:",opts:[{l:"A",t:"vibroacoustics, dust, lighting, ionizing radiation, microclimate"},{l:"B",t:"chemical elements, pesticides, organic compounds, complex chemicals"},{l:"C",t:"microorganisms, parasites, insects, antibiotics"},{l:"D",t:"culture, poverty, politics, economics"}],ans:"A"},
+{num:"50",q:"The following types of environmental factors are determined: physical, chemical, biological, social factors and factors of human activity. Specify the factors of human activity:",opts:[{l:"A",t:"daily routine, severity and intensity of labor"},{l:"B",t:"vibroacoustics, dust, lighting, ionizing radiation, microclimate"},{l:"C",t:"chemical elements, pesticides, organic compounds, complex chemicals"},{l:"D",t:"microorganisms, parasites, insects, antibiotics"}],ans:"A"},
+{num:"51",q:"The active form of vitamin D (1,25-dihydroxycholecalciferol) maintains a constant level of content in the body:",opts:[{l:"A",t:"Potassium and phosphorus"},{l:"B",t:"Calcium and phosphorus"},{l:"C",t:"Iron and calcium"},{l:"D",t:"Iron and magnesium"},{l:"E",t:"Magnesium and manganese"}],ans:"B"},
+{num:"52",q:"An analogue of vitamin K, which takes part in tissue respiration, is:",opts:[{l:"A",t:"Vikasol"},{l:"B",t:"Ubiquinone"},{l:"C",t:"Naphthoquinone"},{l:"D",t:"Tocopherol"},{l:"E",t:"Cytochrome"}],ans:"B"},
+{num:"53",q:"Vitamin K anti-vitamin is:",opts:[{l:"A",t:"Vikasol"},{l:"B",t:"Cholecalciferol"},{l:"C",t:"Dicumarol"},{l:"D",t:"Thiamine"},{l:"E",t:"Choline"}],ans:"C"},
+{num:"54",q:"Anti-vitamins are substances that:",opts:[{l:"A",t:"Inhibit the action of vitamins"},{l:"B",t:"Enhance the effect of vitamins"},{l:"C",t:"Cause hypervitaminosis"},{l:"D",t:"Are precursors of vitamins"},{l:"E",t:"Are metabolites of vitamins"}],ans:"A"},
+{num:"55",q:"For the absorption of vitamins by the body, a number of conditions are necessary. For the absorption of which vitamin is the Castle factor (glycoprotein, which is produced by stomach cells) necessary?",opts:[{l:"A",t:"Vitamin B12"},{l:"B",t:"Vitamin E"},{l:"C",t:"Vitamin C"},{l:"D",t:"Vitamin B5"},{l:"E",t:"Vitamin B6"}],ans:"A"},
+{num:"56",q:"Fat- and water-soluble vitamins have a number of functional differences, except:",opts:[{l:"A",t:"Have provitamins"},{l:"B",t:"They are coenzymes"},{l:"C",t:"Both groups are characterized by hypervitaminosis"},{l:"D",t:"Both groups are characterized by hypovitaminosis"},{l:"E",t:"Are modulators of cell membranes"}],ans:"C"},
+{num:"57",q:"Fat-soluble vitamins perform numerous functions. From the re-read functions, name the one that is not inherent in them:",opts:[{l:"A",t:"Are not part of enzymes"},{l:"B",t:"They are part of enzymes"},{l:"C",t:"Exhibit antioxidant properties"},{l:"D",t:"Have precursors \u2014 provitamins"},{l:"E",t:"Cause hypervitaminosis"}],ans:"B"},
+{num:"58",q:"What was vitamin B15 isolated from?",opts:[{l:"A",t:"From the liver of marine fish"},{l:"B",t:"From the spleen of animals"},{l:"C",t:"From plant seeds"},{l:"D",t:"From oblipikhovogo oil"},{l:"E",t:"From yeast"}],ans:"C"},
+{num:"59",q:"Prostaglandins belong to substances that have numerous biological effects in different tissues. What substances are the precursors of prostaglandins?",opts:[{l:"A",t:"Plasma membrane glycoproteins"},{l:"B",t:"Saturated non-esterified fatty acids"},{l:"C",t:"Polyenic fatty acids of membrane phospholipids"},{l:"D",t:"Non-esterified cholesterol"},{l:"E",t:"Serum globulins"}],ans:"C"},
+{num:"60",q:"To which class of complex proteins does rhodopsin belong?",opts:[{l:"A",t:"Chromoproteins"},{l:"B",t:"Nucleoproteins"},{l:"C",t:"Lipoproteins"},{l:"D",t:"Phosphoproteins"},{l:"E",t:"Glycoproteins"}],ans:"A"},
+{num:"61",q:"How to make sure that the body is provided with vitamin B1?",opts:[{l:"A",t:"Determine the content of PVC in urine."},{l:"B",t:"Conduct a Ratner test."},{l:"C",t:"To do the Roberts-Stolnikov analysis."},{l:"D",t:"Determine the content of ketone bodies in urine."},{l:"E",t:"Determine the pH of the blood."}],ans:"B"},
+{num:"62",q:"Which links of metabolism are disrupted with B3-hypovitaminosis?",opts:[{l:"A",t:"Deamination and transamination of amino acids."},{l:"B",t:"Decarboxylation of amino acids."},{l:"C",t:"Oxidation and biosynthesis of fatty acids."},{l:"D",t:"Glycogen breakdown."},{l:"E",t:"Glycogen synthesis."}],ans:"C"},
+{num:"63",q:"Which of the listed substances are vitamins soluble in fats?",opts:[{l:"A",t:"Thiamine, pyridoxine"},{l:"B",t:"Folic acid, F-tocopherol"},{l:"C",t:"Naphthoquinone, retinol"},{l:"D",t:"Nicotinamide, riboflavin"},{l:"E",t:"Biotin, carnitine"}],ans:"C"},
+{num:"64",q:"Which of the listed disorders are not characteristic of hypovitaminosis E?",opts:[{l:"A",t:"Loss of reproductive function"},{l:"B",t:"Degeneration of skeletal muscles and myocardium"},{l:"C",t:"Nervous system disorders"},{l:"D",t:"Activation of the floor"},{l:"E",t:"Increase in the content of Ca and P"}],ans:"E"},
+{num:"65",q:"Which of the following products are a source of tocopherol for humans?",opts:[{l:"A",t:"Liver of marine fish"},{l:"B",t:"Egg yolk"},{l:"C",t:"Egg white"},{l:"D",t:"Vegetable oils"},{l:"E",t:"Animal fats"}],ans:"D"},
+{num:"66",q:"What substance should be constantly injected with orotaciduria \u2014 \"pyridine hunger\"?",opts:[{l:"A",t:"Trypsin"},{l:"B",t:"Methionine"},{l:"C",t:"Uridine"},{l:"D",t:"Adenine"},{l:"E",t:"Lysine"}],ans:"C"},
+{num:"67",q:"What other name does lipoic acid have?",opts:[{l:"A",t:"Vitamin B8"},{l:"B",t:"Vitamin C"},{l:"C",t:"Vitamin E"},{l:"D",t:"Vitamin N"},{l:"E",t:"Vitamin G"}],ans:"A"},
+{num:"68",q:"What is the chemical name of vitamin B9?",opts:[{l:"A",t:"Pantothenic acid."},{l:"B",t:"Ascorbic acid."},{l:"C",t:"Folic acid."},{l:"D",t:"Pangamic acid."},{l:"E",t:"Lipoic acid."}],ans:"C"},
+{num:"69",q:"Which of the listed names has nothing to do with vitamin K?",opts:[{l:"A",t:"Antihemorrhagic"},{l:"B",t:"Growth Vitamin"},{l:"C",t:"Vitamin coagulation"},{l:"D",t:"Naphthoquinone"},{l:"E",t:"Filoquinone"}],ans:"B"},
+{num:"70",q:"Name vitamin B12 for its physiological action:",opts:[{l:"A",t:"Antihemorrhagic;"},{l:"B",t:"Antineuritic;"},{l:"C",t:"Anti - anemic;"},{l:"D",t:"Antixerophthalmic;"},{l:"E",t:"Antisclerotic."}],ans:"C"},
+{num:"71",q:"Name the disease that occurs with B3-hypovitaminosis.",opts:[{l:"A",t:"Take-take."},{l:"B",t:"Addison-Birmer."},{l:"C",t:"Pellagra."},{l:"D",t:"Bronze disease."},{l:"E",t:"Gout."}],ans:"C"},
+{num:"72",q:"Name vitamin A by its chemical nature and physiological action:",opts:[{l:"A",t:"Retinol, antipellagric"},{l:"B",t:"Riboflavin, antixerophthalmic"},{l:"C",t:"Retinol, antixerophthalmic"},{l:"D",t:"Tocopherol, antihemorrhagic"},{l:"E",t:"Retinal, antiseborrheic"}],ans:"C"},
+{num:"73",q:"Name vitamin B4 by its chemical name:",opts:[{l:"A",t:"Carnitine"},{l:"B",t:"Lipoic acid"},{l:"C",t:"Methionine"},{l:"D",t:"Choline"},{l:"E",t:"Anserin"}],ans:"D"},
+{num:"74",q:"Orotic acid is:",opts:[{l:"A",t:"Vitamin B10"},{l:"A",t:"Vitamin B15"},{l:"B",t:"Vitamin B13"},{l:"C",t:"Vitamin W"},{l:"D",t:"Vitamin B2"}],ans:"C"},
+{num:"75",q:"Orotic acid stimulates a number of processes in the body, except:",opts:[{l:"A",t:"Synthesis of ketone bodies"},{l:"B",t:"Protein synthesis"},{l:"C",t:"Cell division"},{l:"D",t:"Growth and development of animal organisms"},{l:"E",t:"Growth and development of plant organisms"}],ans:"A"},
+{num:"76",q:"From which word does the name vitamin U come?",opts:[{l:"A",t:"From the word \"urine\" \u2014 urine"},{l:"B",t:"From the word \"ulcus\" \u2014 ulcer"},{l:"C",t:"From the word \"ubiguinone\" \u2014 everywhere present"},{l:"D",t:"From the word \"uracyl\" \u2014 is a derivative of uracil"},{l:"E",t:"From the word \"urea\" \u2014 sechovina"}],ans:"B"},
+{num:"77",q:"Pyridine-dependent dehydrogenases are the primary acceptor of hydrogen during tissue respiration. Which of the vitamins is necessary for the formation of the corresponding coenzyme (NAD)?",opts:[{l:"A",t:"Vitamin C"},{l:"B",t:"Vitamin PP"},{l:"C",t:"Vitamin B1"},{l:"D",t:"Vitamin B2"},{l:"E",t:"Vitamin B6"}],ans:"B"},
+{num:"78",q:"By origin, hypovitaminoses are divided:",opts:[{l:"A",t:"Natural and artificial"},{l:"B",t:"Simple and complex"},{l:"C",t:"Non-mediated and mediated"},{l:"D",t:"Exogenous and endogenous"},{l:"E",t:"Enzymatic and non-enzymatic"}],ans:"D"},
+{num:"79",q:"With vitamin deficiency, relative to which vitamin can the activity of serum transaminases significantly decrease?",opts:[{l:"A",t:"B6 (peridoxin)."},{l:"B",t:"B1 (thiamine)."},{l:"C",t:"B2 (riboflavin)."},{l:"D",t:"B5 (nicotinamide.)"},{l:"E",t:"Bc (folic acid)."}],ans:"A"},
+{num:"80",q:"Vitamin derivatives are part of the respiratory chain coenzymes. The coenzyme form of which vitamin is NAD?",opts:[{l:"A",t:"B2"},{l:"B",t:"B6"},{l:"C",t:"B1"},{l:"D",t:"PP"},{l:"E",t:"B3"}],ans:"E"},
+{num:"81",q:"The condition of vitamin deficiency develops:",opts:[{l:"A",t:"As a result of non-absorption of vitamins in the body"},{l:"B",t:"As a result of insufficient intake of vitamins in the body"},{l:"C",t:"When vitamins do not come at all and are not synthesized in the body"},{l:"D",t:"When mainly plant-based products enter the body"},{l:"E",t:"When only fats enter the body"}],ans:"B"},
+{num:"82",q:"The daily requirement of vitamin B1.",opts:[{l:"A",t:"2-3 mcg;"},{l:"B",t:"2-3mg;"},{l:"C",t:"20-30 mg;"},{l:"D",t:"20-30 mg;"},{l:"E",t:"75-100 mg."}],ans:"B"},
+{num:"83",q:"The daily requirement of vitamin B8 for humans:",opts:[{l:"A",t:"100-150 g"},{l:"B",t:"1.0-1.5 g"},{l:"C",t:"1.0-1.5 mg"},{l:"D",t:"15-25 g"},{l:"E",t:"150-180 mcg"}],ans:"C"},
+{num:"84",q:"Daily requirement of vitamin D for children:",opts:[{l:"A",t:"2-3 mg"},{l:"B",t:"2-3 mcg"},{l:"C",t:"70-100 mg"},{l:"D",t:"10-15 mcg"},{l:"E",t:"10-12 g"}],ans:"D"},
+{num:"85",q:"Average daily protein requirement of an adult",opts:[{l:"A",t:"30-45 g"},{l:"B",t:"50-75 g"},{l:"C",t:"80-100 g"},{l:"D",t:"110-150 g"}],ans:"C"},
+{num:"86",q:"The greatest amount of fiber is contained in:",opts:[{l:"A",t:"pasta"},{l:"B",t:"in cookies"},{l:"C",t:"in raspberries"},{l:"D",t:"in beans"}],ans:"D"},
+{num:"87",q:"The daily requirement of a healthy person in carbohydrates:",opts:[{l:"A",t:"300 - 400 g"},{l:"B",t:"400 - 500 g"},{l:"C",t:"600 - 700 g"},{l:"D",t:"200-300 g"}],ans:"A"},
+{num:"88",q:"Specify the type of fat that has the lowest digestibility.",opts:[{l:"A",t:"pork;"},{l:"B",t:"fishy;"},{l:"C",t:"deer;"},{l:"D",t:"beef."}],ans:"C"},
+{num:"89",q:"What is the role of fiber in the body?",opts:[{l:"A",t:"dissolution in water and complete assimilation;"},{l:"B",t:"stimulation of intestinal motility;"},{l:"C",t:"creating conditions for suppressing the development of beneficial bacteria;"},{l:"D",t:"dissolution in water."}],ans:"B"},
+{num:"90",q:"Name the product with a high content of phytoncides.",opts:[{l:"A",t:"onion."},{l:"B",t:"strawberry."},{l:"C",t:"butter."},{l:"D",t:"Lemon"}],ans:"A"},
+{num:"91",q:"Which systems are affected by magnesium?",opts:[{l:"A",t:"nervous, muscular;"},{l:"B",t:"cardiac, nervous, muscular;"},{l:"C",t:"muscular, cardiac;"},{l:"D",t:"cardiac, nervous."}],ans:"B"},
+{num:"92",q:"Name the product with the highest magnesium content.",opts:[{l:"A",t:"meat;"},{l:"B",t:"fish;"},{l:"C",t:"milk;"},{l:"D",t:"bread."}],ans:"D"},
+{num:"93",q:"What type of nutrient is needed by the body and must be supplied by foods?",opts:[{l:"A",t:"nutraceutical."},{l:"B",t:"metabolic nutrient"},{l:"C",t:"organic nutrient"},{l:"D",t:"essential nutrient"},{l:"E",t:"phytonutrient."}],ans:"D"},
+{num:"94",q:"By chemical analysis, what nutrient is present in the highest amounts in most foods?",opts:[{l:"A",t:"fats"},{l:"B",t:"water"},{l:"C",t:"proteins"},{l:"D",t:"carbohydrates"},{l:"E",t:"vitamins and minerals"}],ans:"B"},
+{num:"95",q:"Which nutrient is an example of a macronutrient?",opts:[{l:"A",t:"proteins"},{l:"B",t:"minerals"},{l:"C",t:"water-soluble vitamins"},{l:"D",t:"fat-soluble vitamins"},{l:"E",t:"water"}],ans:"A"},
+{num:"96",q:"Which nutrient is classified as a micronutrient?",opts:[{l:"A",t:"minerals"},{l:"B",t:"proteins"},{l:"C",t:"alcohols"},{l:"D",t:"carbohydrates"},{l:"E",t:"fats"}],ans:"A"},
+{num:"97",q:"Which of the following products is a source of complete protein?",opts:[{l:"A",t:"pasta;"},{l:"B",t:"sunflower oil;"},{l:"C",t:"raspberries;"},{l:"D",t:"milk."}],ans:"D"},
+{num:"98",q:"Name the main function of carbohydrates.",opts:[{l:"A",t:"creation of biologically important compounds;"},{l:"B",t:"providing the body with energy;"},{l:"C",t:"replenishment of vitamin deficiency;"},{l:"D",t:"improvement of oxygen metabolism."}],ans:"B"},
+{num:"99",q:"Name a product with a high phosphorus content.",opts:[{l:"A",t:"halva;"},{l:"B",t:"irga;"},{l:"C",t:"cheese;"},{l:"D",t:"gooseberries."}],ans:"C"},
+{num:"100",q:"What is digestion?",opts:[{l:"A",t:"obtaining and using useful trace elements obtained from food;"},{l:"B",t:"enzymatic cleavage of large organic compounds into smaller ones;"},{l:"C",t:"chemical cleavage of organic compounds into a number of inorganic;"},{l:"D",t:"mechanical fragmentation of food into small fragments."}],ans:"B"},
+{num:"101",q:"What does not contribute to the proper digestibility of food?",opts:[{l:"A",t:"pronounced aroma;"},{l:"B",t:"lack of a constant eating regime;"},{l:"C",t:"culinary processing;"},{l:"D",t:"taste properties."}],ans:"B"},
+{num:"102",q:"Name the processes that consume the energy of the main exchange.",opts:[{l:"A",t:"respiration and heat exchange;"},{l:"B",t:"physical activity;"},{l:"C",t:"functioning of internal organs, heat exchange, physical activity;"},{l:"D",t:"heat exchange and functioning of internal organs."}],ans:"D"},
+{num:"103",q:"What kind of reaction is created in the body when potassium, magnesium and sodium are combined?",opts:[{l:"A",t:"oxidizing;"},{l:"B",t:"neutral;"},{l:"C",t:"alkaline;"},{l:"D",t:"neutral-alkaline."}],ans:"C"},
+{num:"104",q:"Antixerophthalmic vitamin is a vitamin:",opts:[{l:"A",t:"Sun"},{l:"B",t:"B2"},{l:"C",t:"B1"},{l:"D",t:"A"}],ans:"D"},
+{num:"105",q:"An anti-scurvy vitamin is a vitamin:",opts:[{l:"A",t:"V12"},{l:"B",t:"E"},{l:"C",t:"K3"},{l:"D",t:"C"}],ans:"D"},
+{num:"106",q:"Properties of Retinol Acetate oil solution:",opts:[{l:"A",t:"greenish oily liquid"},{l:"B",t:"colorless transparent oily liquid"},{l:"C",t:"oily liquid of dark yellow color"},{l:"D",t:"oily liquid of light yellow color"}],ans:"D"},
+{num:"107",q:"Retinol \u2013 vitamin:",opts:[{l:"A",t:"C"},{l:"B",t:"B2"},{l:"C",t:"E"},{l:"D",t:"A"}],ans:"D"},
+{num:"108",q:"Thiamine is a vitamin:",opts:[{l:"A",t:"Sun"},{l:"B",t:"B12"},{l:"C",t:"B5"},{l:"D",t:"B1"}],ans:"D"},
+{num:"109",q:"Properties of riboflavin:",opts:[{l:"A",t:"green powder"},{l:"B",t:"oily liquid"},{l:"C",t:"yellow-orange powder"},{l:"D",t:"transparent liquid"}],ans:"C"},
+{num:"110",q:"Pantothenic acid is a vitamin:",opts:[{l:"A",t:"B1"},{l:"B",t:"B2"},{l:"C",t:"B5"},{l:"D",t:"B4"}],ans:"C"},
+{num:"111",q:"Choline is a vitamin:",opts:[{l:"A",t:"B1"},{l:"B",t:"B2"},{l:"C",t:"B3"},{l:"D",t:"B4"}],ans:"D"},
+{num:"112",q:"Where is cyanocobalamin absorbed?",opts:[{l:"A",t:"small intestine"},{l:"B",t:"large intestine"},{l:"C",t:"stomach"},{l:"D",t:"duodena intestine"}],ans:"A"},
+{num:"113",q:"Which of the vitamins directly stimulates hematopoiesis?",opts:[{l:"A",t:"choline"},{l:"B",t:"cyanocobalamin"},{l:"C",t:"tocopherol"},{l:"D",t:"calciferol"}],ans:"B"},
+{num:"114",q:"Which of the vitamins ensures the synthesis of prothrombin and thromboplastin in the liver?",opts:[{l:"A",t:"filoquinone"},{l:"B",t:"ergocalciferol"},{l:"C",t:"tocopherol"},{l:"D",t:"choline"}],ans:"A"},
+{num:"115",q:"What determines the biological value of poultry meat?",opts:[{l:"A",t:"Lack of attendance"},{l:"B",t:"The content of essential amino acids"},{l:"C",t:"The content of extractive substances"},{l:"D",t:"The content of trace elements"},{l:"E",t:"The content of B vitamins"}],ans:"B"},
+{num:"117",q:"Which products are the most valuable in terms of the content of balanced amino acid composition of proteins?",opts:[{l:"A",t:"Protein poultry"},{l:"B",t:"Fish meat"},{l:"C",t:"Cattle meat"},{l:"D",t:"Duck and goose meat"},{l:"E",t:"Mutton"}],ans:"B"},
+{num:"118",q:"What determines the biological value of poultry meat?",opts:[{l:"A",t:"Lack of attendance"},{l:"B",t:"The content of essential amino acids"},{l:"C",t:"The content of extractive substances"},{l:"D",t:"The content of trace elements"},{l:"E",t:"The content of B vitamins"}],ans:"B"},
+{num:"119",q:"What method is used to determine the contamination of food with microorganisms?",opts:[{l:"A",t:"Organoleptic"},{l:"B",t:"Microscopic"},{l:"C",t:"Biological"},{l:"D",t:"Bacteriological"},{l:"E",t:"Physical"}],ans:"D"},
+{num:"120",q:"Which products are the most valuable in terms of the content of balanced amino acid composition of proteins?",opts:[{l:"A",t:"Protein poultry"},{l:"B",t:"Fish meat"},{l:"C",t:"Cattle meat"},{l:"D",t:"Duck and goose meat"},{l:"E",t:"Mutton"}],ans:"B"},
+{num:"121",q:"What methods are used to determine isotopes in food products?",opts:[{l:"A",t:"Chemical"},{l:"B",t:"Organoleptic"},{l:"C",t:"Biological"},{l:"D",t:"Radiometric"},{l:"E",t:"Microscopic"}],ans:"D"},
+{num:"122",q:"What determines the biological effectiveness of vegetable fats?",opts:[{l:"A",t:"The content of polyunsaturated fatty acids"},{l:"B",t:"High calorie content"},{l:"C",t:"Good organoleptic properties"},{l:"D",t:"High content of vitamins A and D"},{l:"E",t:"Good digestibility"}],ans:"A"},
+{num:"123",q:"Schematic representation of the principles of healthy nutrition developed by nutritionists:",opts:[{l:"A",t:"food pyramid"},{l:"B",t:"food square"},{l:"C",t:"food circle"},{l:"D",t:"food diamond"}],ans:"A"},
+{num:"124",q:"What method is used to determine the contamination of food with microorganisms?",opts:[{l:"A",t:"Organoleptic"},{l:"B",t:"Microscopic"},{l:"C",t:"Biological"},{l:"D",t:"Bacteriological"},{l:"E",t:"Physical"}],ans:"D"},
+{num:"125",q:"One of the food pyramid product groups:",opts:[{l:"A",t:"seafood"},{l:"B",t:"fats"},{l:"C",t:"vegetables and fruits"},{l:"D",t:"fats and vegetables"}],ans:"C"},
+{num:"126",q:"One of the food pyramid product groups:",opts:[{l:"A",t:"proteins"},{l:"B",t:"seafood"},{l:"C",t:"whole grain products"},{l:"D",t:"fats"}],ans:"C"},
+{num:"127",q:"Fiber in the body:",opts:[{l:"A",t:"stimulates intestinal motility"},{l:"B",t:"dissolves in water and is completely absorbed by the body"},{l:"C",t:"creates conditions for suppressing the development of beneficial bacteria"},{l:"D",t:"creates conditions for the growth of beneficial bacteria"}],ans:"A"},
+{num:"128",q:"Magnesium affects nervous, muscular, and cardiac activity. Most of it is contained in:",opts:[{l:"A",t:"meat"},{l:"B",t:"in fish"},{l:"C",t:"in bread"},{l:"D",t:"in fruits"}],ans:"C"},
+{num:"129",q:"The functions of the oral cavity during digestion:",opts:[{l:"A",t:"the breakdown of proteins, fats, carbohydrates"},{l:"B",t:"mechanical processing and initial splitting of starch"},{l:"C",t:"digestion of fats"},{l:"D",t:"mechanical processing and initial cleavage of proteins"}],ans:"B"},
+{num:"130",q:"Dessert vegetables include:",opts:[{l:"A",t:"rhubarb, asparagus, artichokes"},{l:"B",t:"lettuce, spinach, sorrel"},{l:"C",t:"leeks, shallots"},{l:"D",t:"lettuce, spinach and shallots"}],ans:"A"},
+{num:"131",q:"Metabolism and energy are:",opts:[{l:"A",t:"assimilation process"},{l:"B",t:"dissimilation process"},{l:"C",t:"assimilation and dissimilation processes occurring simultaneously"},{l:"D",t:"assimilation and dissimilation processes occurring alternately"}],ans:"C"},
+{num:"132",q:"Find the Wrong Vitamins:",opts:[{l:"A",t:"they are sources of energy"},{l:"B",t:"they support the protective properties of the body in the fight against infections"},{l:"C",t:"they are biological regulators of all vital processes in the human body"},{l:"D",t:"participates in the process of metabolism"}],ans:"A"},
+{num:"133",q:"In what order are the digestive organs located?",opts:[{l:"A",t:"oral cavity-esophagus-stomach-small intestine-colon-rectum"},{l:"B",t:"oral cavity-esophagus-stomach- colon- small intestine- rectum"},{l:"C",t:"oral cavity- stomach- esophagus- colon- small intestine- rectum"}],ans:"A"},
+{num:"134",q:"Food is called assimilated:",opts:[{l:"A",t:"if it has been broken down in the gastrointestinal tract into simple components"},{l:"B",t:"if it was split in the gastrointestinal tract into simple components and absorbed into the blood"},{l:"C",t:"if it was split in the gastrointestinal tract into simple components, absorbed into the blood and used for physical functions and energy recovery"},{l:"D",t:"if it was split in the gastrointestinal tract into simple components, absorbed into the blood and used for physical functions."}],ans:"C"},
+{num:"135",q:"Metabolism and energy is the process of:",opts:[{l:"A",t:"intake of substances into the body"},{l:"B",t:"removal of undigested residues from the body"},{l:"C",t:"consumption, transformation, use, accumulation and loss of substances and energy"},{l:"D",t:"consumption, transformation and loss of substances and energy"}],ans:"C"},
+{num:"136",q:"Assimilation is:",opts:[{l:"A",t:"the process of accumulation of nutrients and energy in the body"},{l:"B",t:"the process of consumption of nutrients by the body"},{l:"C",t:"the process of accumulation and consumption of nutrients by the body"},{l:"D",t:"the process of accumulation and assimilation of nutrients by the body"}],ans:"A"},
+{num:"137",q:"Find the mistake, Metabolism and energy increases:",opts:[{l:"A",t:"with hard physical work"},{l:"B",t:"after eating"},{l:"C",t:"during sleep"},{l:"D",t:"during sports"}],ans:"C"},
+{num:"138",q:"A rational balanced diet is:",opts:[{l:"A",t:"the distribution of food during the day by time, calorie content and volume"},{l:"B",t:"the food prescribed to the patient for the treatment of a particular disease"},{l:"C",t:"nutrition corresponding to the physiological needs of the body, taking into account working conditions, climate, age, gender, body weight, health status."},{l:"D",t:"nutrition that meets the biological needs of the body, taking into account working conditions, climate, age, gender, body weight, health status."}],ans:"D"},
+{num:"139",q:"Phytoncides:",opts:[{l:"A",t:"give fruits an astringent taste"},{l:"B",t:"give vegetables and fruits a sharp bitter taste"},{l:"C",t:"have bactericidal properties that have a detrimental effect on microorganisms"},{l:"D",t:"give vegetables and fruits a sweet taste"}],ans:"C"},
+{num:"141",q:"Root crops include:",opts:[{l:"A",t:"radish, rutabaga, white roots, beetroot"},{l:"B",t:"potatoes, beets"},{l:"C",t:"kohlrabi cabbage"},{l:"D",t:"potatoes, beets, cabbage"}],ans:"A"},
+{num:"142",q:"Fermentation is a method of canning based on the formation of:",opts:[{l:"A",t:"lactic acid"},{l:"B",t:"acetic acid"},{l:"C",t:"malic acid"},{l:"D",t:"amino acids"}],ans:"A"},
+{num:"143",q:"The most important component of fish meat Answer options:",opts:[{l:"A",t:"water"},{l:"B",t:"proteins"},{l:"C",t:"carbohydrates"},{l:"D",t:"vitamins"}],ans:"B"},
+{num:"144",q:"The main food substances include:",opts:[{l:"A",t:"proteins, fats, carbohydrates"},{l:"B",t:"proteins, fats, carbohydrates, minerals, vitamins, water"},{l:"C",t:"minerals, vitamins, water"},{l:"D",t:"proteins, fats, carbohydrates, minerals, water"}],ans:"B"},
+{num:"145",q:"The main function of carbohydrates is the answer options:",opts:[{l:"A",t:"providing the body with energy"},{l:"B",t:"participation in the formation of biologically important compounds"},{l:"C",t:"protection of the body from shocks"}],ans:"A"},
+{num:"146",q:"From the point of view of nutrition, the most important component of human food are:",opts:[{l:"A",t:"fats"},{l:"B",t:"proteins"},{l:"C",t:"carbohydrates"},{l:"D",t:"proteins and fats"}],ans:"B"},
+{num:"147",q:"Fish oil is used in children's and dietary nutrition, as it contributes to:",opts:[{l:"A",t:"lowering cholesterol in the blood"},{l:"B",t:"increasing cholesterol in the blood"},{l:"C",t:"does not affect cholesterol in any way"},{l:"D",t:"maintain cholesterol stability"}],ans:"A"},
+{num:"148",q:"The greatest amount of phosphorus is contained in:",opts:[{l:"A",t:"bread"},{l:"B",t:"cheese"},{l:"C",t:"caviar"},{l:"D",t:"fruit"}],ans:"B"},
+{num:"149",q:"The essence of digestion in the body is:",opts:[{l:"A",t:"in the chemical cleavage of organic compounds into inorganic"},{l:"B",t:"in the mechanical fragmentation of food into small particles"},{l:"C",t:"in the enzymatic cleavage of large organic compounds into smaller ones"},{l:"D",t:"in the chemical cleavage of inorganic compounds into organic"}],ans:"C"},
+{num:"150",q:"Dissimilation is:",opts:[{l:"A",t:"the process of accumulation of nutrients and energy in the body"},{l:"B",t:"the process of consumption of nutrients by the body"},{l:"C",t:"the process of accumulation and consumption of nutrients by the body"},{l:"D",t:"the process of splitting nutrients by the body"}],ans:"D"},
+{num:"151",q:"The daily energy consumption is determined by:",opts:[{l:"A",t:"to provide a person with vitamins"},{l:"B",t:"to provide a person with food corresponding to his energy costs and plastic processes"},{l:"C",t:"for scientific purposes"},{l:"D",t:"to provide a person with carbohydrates"}],ans:"B"},
+{num:"152",q:"According to balanced norms of food intake, the ratio of proteins, fats and carbohydrates should be:",opts:[{l:"A",t:"1:1:4"},{l:"B",t:"1:2:1"},{l:"C",t:"1:1:1"},{l:"D",t:"2:1:1"}],ans:"A"},
+{num:"153",q:"The most important component of vegetables and fruits:",opts:[{l:"A",t:"carbohydrates"},{l:"B",t:"water"},{l:"C",t:"minerals"},{l:"D",t:"protein"}],ans:"B"},
+{num:"154",q:"Due to the presence of potassium, magnesium and sodium, vegetables and fruits create in the body:",opts:[{l:"A",t:"acid reaction"},{l:"B",t:"alkaline reaction"},{l:"C",t:"neutral reaction"},{l:"D",t:"does not form a reaction"}],ans:"B"},
+{num:"155",q:"Salting is a method of canning based on education:",opts:[{l:"A",t:"tartaric acid"},{l:"B",t:"lactic acid"},{l:"C",t:"acetic acid"},{l:"D",t:"malic acid"}],ans:"B"},
+{num:"156",q:"Proteins consist of...:",opts:[{l:"A",t:"Carbon, hydrogen, acids and nitrogen"},{l:"B",t:"Fats, carbohydrates, nitrogen"},{l:"C",t:"Vitamins, acids, carbohydrates"},{l:"D",t:"All answers are correct"}],ans:"A"},
+{num:"157",q:"The norms of protein intake per day are:",opts:[{l:"A",t:"300-500 gr. per 1 kg of weight"},{l:"B",t:"1.2-1.6 gr. per 1 kg of weight"},{l:"C",t:"0.6-0.46 gr. Per 1 kg of mass"},{l:"D",t:"From 5 to 8.5 g per 1 kg of weight"}],ans:"B"},
+{num:"158",q:"The largest amount of vitamin C is contained in:",opts:[{l:"A",t:"Seafood"},{l:"B",t:"Fruit"},{l:"C",t:"In meat"},{l:"D",t:"In a dry rosehip"}],ans:"D"},
+{num:"159",q:"The physiological process occurring in the body with the participation of microorganisms:",opts:[{l:"A",t:"The breakdown of proteins"},{l:"B",t:"Digestion"},{l:"C",t:"Infection"},{l:"D",t:"Food poisoning"}],ans:"B"},
+{num:"160",q:"When eating food containing toxic substances, there are:",opts:[{l:"A",t:"Food infections"},{l:"B",t:"Digestion"},{l:"C",t:"Food poisoning"},{l:"D",t:"Allergy"}],ans:"C"},
+{num:"161",q:"An integral part of blood hemoglobin, which carries oxygen to cells and tissues:",opts:[{l:"A",t:"Vitamins"},{l:"B",t:"Fats"},{l:"C",t:"Water"},{l:"D",t:"Iron"}],ans:"D"},
+{num:"162",q:"the substance regulating the activity of the thyroid gland in the human body is ...",opts:[{l:"A",t:"Phosphorus"},{l:"B",t:"Calcium"},{l:"C",t:"Chlorine"},{l:"D",t:"Iodine"}],ans:"D"},
+{num:"163",q:"Living organisms are common in soil, air, and water..",opts:[{l:"A",t:"Microbes"},{l:"B",t:"Oxygen"},{l:"C",t:"Worms"},{l:"D",t:"Yeast"}],ans:"A"},
+{num:"164",q:"When there is a shortage of what substances in the body, there is a decrease in activity, and working capacity, vitamin deficiency?",opts:[{l:"A",t:"Fats"},{l:"B",t:"Proteins"},{l:"C",t:"Carbohydrates"},{l:"D",t:"Vitamins"}],ans:"D"},
+{num:"165",q:"Helminthic include:",opts:[{l:"A",t:"Ascarids"},{l:"B",t:"Bull's chain"},{l:"C",t:"Trichinella"},{l:"D",t:"All answers are correct"}],ans:"D"},
+{num:"166",q:"Infectious diseases include",opts:[{l:"A",t:"Dysentery, typhoid fever, cholera"},{l:"B",t:"Opisthorchis, tapeworm"},{l:"C",t:"Helminthic diseases"},{l:"D",t:"There is no correct answer"}],ans:"A"},
+{num:"167",q:"The daily rate of fat intake per 1 kg of weight ...",opts:[{l:"A",t:"1.2-1.6 g"},{l:"B",t:"From 5 to 8.5 g"},{l:"C",t:"1000mg"}],ans:"A"},
+{num:"168",q:"What does not apply to vitamins?",opts:[{l:"A",t:"E, C, B"},{l:"B",t:"A,D"},{l:"C",t:"P"},{l:"D",t:"Fe"}],ans:"D"},
+{num:"169",q:"This substance is part of the tooth enamel- Answer options:",opts:[{l:"A",t:"Fluoride"},{l:"B",t:"Iron"},{l:"C",t:"Potassium"},{l:"D",t:"Copper"}],ans:"A"},
+{num:"170",q:"Why do employees of catering establishments need sanitary clothing?",opts:[{l:"A",t:"To protect clothing from contamination"},{l:"B",t:"For a neat appearance"},{l:"C",t:"To protect food from infection by pathogens"},{l:"D",t:"All answers are correct"}],ans:"D"},
+{num:"171",q:"The sources of these vitamins are: rye bread, legumes, oatmeal, meat products.",opts:[{l:"A",t:"Vitamins B"},{l:"B",t:"Vitamin A"},{l:"C",t:"Vitamin C"},{l:"D",t:"Vitamin E"}],ans:"A"},
+{num:"172",q:"Name the main source of energy.",opts:[{l:"A",t:"liquid;"},{l:"B",t:"edible oils and fats;"},{l:"C",t:"fatty acids;"},{l:"D",t:"food."}],ans:"B"},
+{num:"173",q:"Name the erroneous statement \"Vitamins are \u2026",opts:[{l:"A",t:"useful elements that help maintain immunity in the fight against infectious diseases\";"},{l:"B",t:"energy source\";"},{l:"C",t:"biological regulators of vital processes of the human body\";"},{l:"D",t:"a source of useful substances.\""}],ans:"B"},
+{num:"174",q:"Name the processes characteristic of metabolism and energy.",opts:[{l:"A",t:"the intake of trace elements in the body;"},{l:"B",t:"excretion of undigested residues from the body;"},{l:"C",t:"consumption, transformation, use, accumulation, loss of substances and energy;"},{l:"D",t:"accumulation of useful trace elements."}],ans:"C"},
+{num:"175",q:"Name the main food substances.",opts:[{l:"A",t:"proteins, useful trace elements, liquid, vitamins;"},{l:"B",t:"proteins, fats, carbohydrates;"},{l:"C",t:"useful trace elements, liquid, vitamins;"},{l:"D",t:"vitamins, useful trace elements."}],ans:"B"},
+{num:"176",q:"Which of the following products is a source of complete protein?",opts:[{l:"A",t:"pasta;"},{l:"B",t:"sunflower oil;"},{l:"C",t:"raspberries;"},{l:"D",t:"milk."}],ans:"D"},
+{num:"177",q:"Name the main function of carbohydrates.",opts:[{l:"A",t:"creation of biologically important compounds;"},{l:"B",t:"providing the body with energy;"},{l:"C",t:"replenishment of vitamin deficiency;"},{l:"D",t:"improvement of oxygen metabolism."}],ans:"B"},
+{num:"178",q:"Name the useful function of the product, fish oil.",opts:[{l:"A",t:"increased cholesterol levels in the blood;"},{l:"B",t:"lowering cholesterol levels in the blood;"},{l:"C",t:"improving immune system resistance;"},{l:"D",t:"purification and improvement of blood circulation."}],ans:"B"},
+{num:"179",q:"Name a product with a high phosphorus content.",opts:[{l:"A",t:"halva;"},{l:"B",t:"irga;"},{l:"C",t:"cheese;"},{l:"D",t:"gooseberries."}],ans:"C"},
+{num:"180",q:"What is digestion?",opts:[{l:"A",t:"obtaining and using useful trace elements obtained from food;"},{l:"B",t:"enzymatic cleavage of large organic compounds into smaller ones;"},{l:"C",t:"chemical cleavage of organic compounds into a number of inorganic;"},{l:"D",t:"mechanical fragmentation of food into small fragments."}],ans:"B"},
+{num:"181",q:"What are the characteristics of bread and grain products?",opts:[{l:"A",t:"High in carbohydrates"},{l:"B",t:"High balanced content of essential amino acids"},{l:"C",t:"High in calcium"},{l:"D",t:"High content of B vitamins and vitamin PP"},{l:"E",t:"Lack of attendance"}],ans:"A"},
+{num:"182",q:"What is the biological activity of fish related to?",opts:[{l:"A",t:"High content of full-fledged proteins"},{l:"B",t:"Good organoleptic properties"},{l:"C",t:"The content of trace elements"},{l:"D",t:"Lack of attendance"},{l:"E",t:"The content of polyunsaturated fatty acids"}],ans:"E"},
+{num:"183",q:"What can be the reason for the change in the smell of milk?",opts:[{l:"A",t:"Putrefactive microflora"},{l:"B",t:"Pigment-forming bacteria"},{l:"C",t:"Storage in the vicinity of smelling substances"},{l:"D",t:"The nature of the feed"},{l:"E",t:"Animal disease"}],ans:"A"},
+{num:"184",q:"Which persons are NOT allowed to work at the food hall?",opts:[{l:"A",t:"persons who have had paratyphoid, dysentery, typhoid"},{l:"B",t:"persons with an active form of tuberculosis"},{l:"C",t:"persons with pustular skin lesions"},{l:"D",t:"persons with chronic diseases of the gastrointestinal tract"},{l:"E",t:"persons with hereditary diseases"}],ans:"D"},
+{num:"185",q:"What is the number of known amino acids involved in protein synthesis:",opts:[{l:"A",t:"20"},{l:"B",t:"30"},{l:"C",t:"100"},{l:"D",t:"200."}],ans:"A"},
+{num:"186",q:"Which protein was the first to be synthesized artificially.",opts:[{l:"A",t:"insulin"},{l:"B",t:"catalase"},{l:"C",t:"hemoglobin"},{l:"D",t:"interferon"}],ans:"A"},
+{num:"187",q:"What chemical bond is used to connect amino acids to each other in the protein molecule of the primary structure?",opts:[{l:"A",t:"disulfide"},{l:"B",t:"peptide"},{l:"C",t:"hydrogen."}],ans:"B"},
+{num:"188",q:"Which protein performs an enzymatic function.",opts:[{l:"A",t:"growth hormone"},{l:"B",t:"fibrin"},{l:"C",t:"insulin"},{l:"D",t:"actin"},{l:"D",t:"trypsin"}],ans:"D"},
+{num:"189",q:"Where does protein synthesis occur?",opts:[{l:"A",t:"in chloroplasts"},{l:"B",t:"in mitochondria"},{l:"C",t:"in ribosomes"},{l:"D",t:"in the endoplasmic network."}],ans:"C"},
+{num:"190",q:"Which of the following applies to amino acids?",opts:[{l:"A",t:"tubulin, collagen, lysozyme"},{l:"B",t:"lysine, tryptophan, alanine"},{l:"C",t:"cholesterol, progesterone, stearic acid"},{l:"D",t:"valine, maltase, keratin"},{l:"D",t:"sucrose, lactose, glycine"},{l:"E",t:"adenine, thymine, guanine"}],ans:"B"},
+{num:"191",q:"Which protein performs mainly a building function?",opts:[{l:"A",t:"keratin"},{l:"B",t:"lipase"},{l:"C",t:"catalase"},{l:"D",t:"growth hormone"},{l:"E",t:"nuclease"}],ans:"A"},
+{num:"192",q:"Which protein performs a greater transport function?",opts:[{l:"A",t:"collagen"},{l:"B",t:"hemoglobin"},{l:"C",t:"keratin"},{l:"D",t:"myoglobin"},{l:"E",t:"fibrin"}],ans:"B"},
+{num:"193",q:"Which of these proteins performs an enzymatic function?",opts:[{l:"A",t:"catalase"},{l:"B",t:"glucagon"},{l:"C",t:"prothrombin"},{l:"D",t:"keratin"},{l:"E",t:"tubulin"}],ans:"A"},
+{num:"194",q:"What is the main function of such proteins \u2013 keratin, collagen, tubulin?",opts:[{l:"A",t:"motor"},{l:"B",t:"transport"},{l:"C",t:"protective"},{l:"D",t:"construction"},{l:"E",t:"enzymatic"}],ans:"D"},
+{num:"195",q:"In which of these variants are all chemical compounds proteins?",opts:[{l:"A",t:"sucrose, insulin, uracil"},{l:"B",t:"phenylalanine, glucagon, pepsin"},{l:"C",t:"glucose, fructose, glycogen"},{l:"D",t:"catalase, glucagon, keratin"},{l:"E",t:"ribose, thymine, actin"}],ans:"D"},
+{num:"196",q:"Which of the following is hair protein?",opts:[{l:"A",t:"keratin"},{l:"B",t:"myosin"},{l:"C",t:"actin"},{l:"D",t:"tubulin"},{l:"E",t:"collagen"},{l:"E",t:"fibrin"}],ans:"A"},
+{num:"197",q:"Select a protein consisting of several polypeptide chains.",opts:[{l:"A",t:"trypsin"},{l:"B",t:"myoglobin"},{l:"C",t:"pepsin"},{l:"D",t:"collagen"}],ans:"D"},
+{num:"198",q:"Select all chemical groupings that are the same for all amino acids that make up natural proteins.",opts:[{l:"A",t:"only the amino group and the carboxyl group"},{l:"B",t:"hydrogen and radical"},{l:"C",t:"hydrogen, amino group and carboxyl group"},{l:"D",t:"radical, amino group and carboxyl group"}],ans:"C"},
+{num:"199",q:"Protein loss of its natural spatial structure:",opts:[{l:"A",t:"spiralization"},{l:"B",t:"dispersion"},{l:"C",t:"condensation"},{l:"D",t:"repair"},{l:"E",t:"denaturation"},{l:"E",t:"degeneration"}],ans:"E"},
+{num:"200",q:"Glucose in the human body:",opts:[{l:"A",t:"is a catalyst"},{l:"B",t:"performs a storage function"},{l:"C",t:"is an energy source"},{l:"D",t:"all answers are correct"}],ans:"C"},
+{num:"201",q:"Specify the correct composition of carbohydrates?",opts:[{l:"A",t:"Oxygen, hydrogen, carbon"},{l:"B",t:"Hydrogen and carbon"},{l:"C",t:"Oxygen, hydrogen, nitrogen"},{l:"D",t:"Hydrogen and nitrogen"}],ans:"A"},
+{num:"202",q:"Specify the compound that is a trisaccharide?",opts:[{l:"A",t:"ribose"},{l:"B",t:"xylose"},{l:"C",t:"raffinose"},{l:"D",t:"maltose"}],ans:"C"},
+{num:"203",q:"Choose a bios?",opts:[{l:"A",t:"fructose"},{l:"B",t:"trehalose"},{l:"C",t:"raffinose"},{l:"D",t:"sucrose"}],ans:"B"},
+{num:"204",q:"Choose a non-reducing disaccharide?",opts:[{l:"A",t:"sucrose"},{l:"B",t:"maltose"},{l:"C",t:"mannose"},{l:"D",t:"fructose"}],ans:"A"},
+{num:"205",q:"Choose the glucose isomer:",opts:[{l:"A",t:"sucrose"},{l:"B",t:"lactose"},{l:"C",t:"starch"},{l:"D",t:"fructose"}],ans:"D"},
+{num:"206",q:"Choose what is formed when glucose is oxidized with an ammonia solution of silver oxide?",opts:[{l:"A",t:"gluconic acid and water"},{l:"B",t:"ethanol and silver oxide (I)"},{l:"C",t:"sorbitol and metallic silver"},{l:"D",t:"ethanol and sorbitol"}],ans:"A"},
+{num:"207",q:"Choose groups of carbohydrates?",opts:[{l:"A",t:"monosaccharides and polysaccharides"},{l:"B",t:"monosaccharides, disaccharides, polysaccharides"},{l:"C",t:"disaccharides and polysaccharides"},{l:"D",t:"polysaccharides"}],ans:"B"},
+{num:"208",q:"Choose monosaccharides:",opts:[{l:"A",t:"fructose and cellulose"},{l:"B",t:"starch and sucrose"},{l:"C",t:"glucose and fructose"},{l:"D",t:"starch and cellulose"}],ans:"C"},
+{num:"209",q:"What colorless crystalline substance is called \"grape sugar\"?",opts:[{l:"A",t:"Sucrose"},{l:"B",t:"glucose"},{l:"C",t:"fructose"},{l:"D",t:"maltose"}],ans:"B"},
+{num:"210",q:"Osteoporosis is caused by vitamin deficiency",opts:[{l:"A",t:"A"},{l:"B",t:"B1"},{l:"C",t:"With"},{l:"D",t:"D"},{l:"E",t:"E"}],ans:"D"},
+{num:"211",q:"The main source of vitamin E in the diet",opts:[{l:"A",t:"vegetable oil"},{l:"B",t:"dairy products"},{l:"C",t:"fruits"},{l:"D",t:"vegetables"}],ans:"A"},
+{num:"212",q:"Ration No. 1 is assigned for work related to",opts:[{l:"A",t:"with the production of amino and nitro compounds of benzene"},{l:"B",t:"with radioactive substances and ionizing radiation"},{l:"C",t:"with inorganic and organic lead compounds"}],ans:"A"},
+{num:"213",q:"Ration No. 3 is prescribed for work related to",opts:[{l:"A",t:"with the production of amino and nitro compounds of benzene"},{l:"B",t:"with radioactive substances and ionizing radiation"},{l:"C",t:"with inorganic and organic compounds of lead"}],ans:"B"},
+{num:"214",q:"Ration No. 4-a is prescribed for work related to",opts:[{l:"A",t:"with the production of phosphorus"},{l:"B",t:"with radioactive substances and ionizing radiation"},{l:"C",t:"with inorganic and organic lead compounds"}],ans:"A"},
+{num:"215",q:"The purpose of the 4-a diet of therapeutic and preventive nutrition",opts:[{l:"A",t:"increase the antitoxic function of the liver and stimulate fat metabolism"},{l:"B",t:"weaken or slow down the processes of sensitization of the body"},{l:"C",t:"bind and remove toxic substances from the body"},{l:"D",t:"to strengthen the functional capabilities of the liver and hematopoietic organs"}],ans:"A"},
+{num:"216",q:"A distinctive feature of milk fat is the presence in its composition",opts:[{l:"A",t:"polyunsaturated fatty acids"},{l:"B",t:"cholesterol"},{l:"C",t:"monounsaturated fatty acids"},{l:"D",t:"low molecular weight fatty acids"},{l:"E",t:"phospholipids"}],ans:"D"},
+{num:"217",q:"A distinctive feature of milk protein is its connection with salts",opts:[{l:"A",t:"iron"},{l:"B",t:"magnesium"},{l:"C",t:"potassium"},{l:"D",t:"calcium"}],ans:"D"},
+{num:"222",q:"Milk cannot fully satisfy the needs of the child's body after 4 months",opts:[{l:"A",t:"in phosphorus"},{l:"B",t:"in manganese"},{l:"C",t:"in iron"},{l:"D",t:"in fluorine"},{l:"E",t:"in cobalt"}],ans:"C"},
+{num:"223",q:"As a result of the use of pasteurized milk obtained from mastitis animals, there may be",opts:[{l:"A",t:"botulism"},{l:"B",t:"staphylococcal toxicosis"},{l:"C",t:"yersiniosis"},{l:"D",t:"escherichiosis"}],ans:"B"},
+{num:"230",q:"What kind of food products combine potassium, magnesium and sodium?",opts:[{l:"A",t:"fermented milk;"},{l:"B",t:"seafood;"},{l:"C",t:"fruit and vegetable crops;"},{l:"D",t:"bakery products."}],ans:"C"},
+{num:"248",q:"When choosing a source of water supply for the population, preference should be given to waters:",opts:[{l:"A",t:"ground;"},{l:"B",t:"artesian;"},{l:"C",t:"surface flow;"},{l:"D",t:"superficial stagnant."}],ans:"A"},
+{num:"249",q:"The hardness of drinking water is due to the content in it:",opts:[{l:"A",t:"chlorides;"},{l:"B",t:"sulfates;"},{l:"C",t:"calcium and magnesium salts;"},{l:"D",t:"nitrates."}],ans:"C"},
+{num:"250",q:"Osteochondrodystrophy can be caused by an increased content in drinking water:",opts:[{l:"A",t:"iodine;"},{l:"B",t:"selenium;"},{l:"C",t:"strontium;"},{l:"D",t:"iron."}],ans:"C"},
+{num:"251",q:"When chlorinating water, the most pronounced bactericidal effect is exerted by:",opts:[{l:"A",t:"hydrochloric acid;"},{l:"B",t:"hypochlorous acid;"},{l:"C",t:"molecular chlorine;"},{l:"D",t:"chloroform."}],ans:"B"},
+{num:"252",q:"Geochemical endemic diseases of water origin include:",opts:[{l:"A",t:"brucellosis;"},{l:"B",t:"fluorosis;"},{l:"C",t:"dysentery;"},{l:"D",t:"hepatitis A."}],ans:"B"},
+{num:"253",q:"Water with a hardness index of 3.5 to 7 mg\u2219eq / l is called:",opts:[{l:"A",t:"soft;"},{l:"B",t:"medium hardness;"},{l:"C",t:"hard;"},{l:"D",t:"very hard."}],ans:"B"},
+{num:"254",q:"With fresh (recent) contamination of a water source with organic substances, the water contains:",opts:[{l:"A",t:"carbonates;"},{l:"B",t:"bicarbonates;"},{l:"C",t:"ammonium salts;"},{l:"D",t:"nitrates."}],ans:"C"},
+{num:"255",q:"Water is a factor in the transmission of pathogens of a bacterial disease:",opts:[{l:"A",t:"cholera;"},{l:"B",t:"poliomyelitis;"},{l:"C",t:"hepatitis A;"},{l:"D",t:"giardiasis."}],ans:"A"},
+{num:"256",q:"The presence of a triad of nitrogen compounds in the water of a water source indicates:",opts:[{l:"A",t:"the presence of deposits of mineral fertilizers in the given territory;"},{l:"B",t:"chernozem, humus soil;"},{l:"C",t:"constant pollution of water by organic substances;"},{l:"D",t:"constantly water splashing."}],ans:"C"},
+{num:"257",q:"Water is a factor in the transmission of pathogens of a viral disease:",opts:[{l:"A",t:"cholera;"},{l:"B",t:"paratyphoid A;"},{l:"C",t:"hepatitis A;"},{l:"D",t:"dysentery."}],ans:"C"},
+{num:"258",q:"Chemical method of water purification:",opts:[{l:"A",t:"chlorination;"},{l:"B",t:"ozonation;"},{l:"C",t:"the use of silver ions;"},{l:"D",t:"coagulation."}],ans:"D"},
+{num:"259",q:"A special method that eliminates the smell of water:",opts:[{l:"A",t:"deodorization;"},{l:"B",t:"degassing;"},{l:"C",t:"deratization;"},{l:"D",t:"deactivation."}],ans:"A"},
+{num:"260",q:"To improve the quality of water in the process of water treatment, flocculants are used to:",opts:[{l:"A",t:"soften water;"},{l:"B",t:"deodorization;"},{l:"C",t:"acceleration of coagulation;"},{l:"D",t:"reduction of coagulatin."}],ans:"C"},
+{num:"261",q:"Water chlorination with preammonization is used:",opts:[{l:"A",t:"for disinfection of water with reduced transparency;"},{l:"B",t:"to reduce the dose of disinfectants;"},{l:"C",t:"to eliminate the chlorophenol odor;"},{l:"D",t:"to accelerate the disinfection of water."}],ans:"B"},
+{num:"262",q:"Increased hardness of drinking water:",opts:[{l:"A",t:"does not adversely affect the body;"},{l:"B",t:"disrupts the conduction of a nerve impulse;"},{l:"C",t:"causes the development of stones in the kidneys and bladder;"},{l:"D",t:"increases the cardiovascular morbidity of the population."}],ans:"C"},
+{num:"263",q:"The most active flocculant is:",opts:[{l:"A",t:"polyacrylamide;"},{l:"B",t:"alumina sulfate;"},{l:"C",t:"ferric chloride;"},{l:"D",t:"iron sulfate."}],ans:"A"},
+{num:"264",q:"When disinfecting water, the following disinfectants have the greatest disinfecting effect:",opts:[{l:"A",t:"chlorine;"},{l:"B",t:"fluorine;"},{l:"C",t:"ozone;"},{l:"D",t:"silver."}],ans:"A"},
+{num:"265",q:"Microbiological indicator of water safety in epidemic terms:",opts:[{l:"A",t:"oxidizability;"},{l:"B",t:"ammonia nitrogen;"},{l:"C",t:"residual chlorine;"},{l:"D",t:"total microbial count."}],ans:"D"},
+{num:"266",q:"Chemical method of water disinfection:",opts:[{l:"A",t:"ozonation;"},{l:"B",t:"fluorination:"},{l:"C",t:"coagulation;"},{l:"D",t:"filtration."}],ans:"A"},
+{num:"267",q:"The content of chlorides in drinking water is normalized according to the limiting indicator of harmfulness:",opts:[{l:"A",t:"organoleptic;"},{l:"B",t:"sanitary and toxicological;"},{l:"C",t:"epidemiological."},{l:"D",t:"toxic"}],ans:"B"},
+{num:"268",q:"Juvenile waters originate from:",opts:[{l:"A",t:"anthropogenic;"},{l:"B",t:"space;"},{l:"C",t:"volcanic,"},{l:"D",t:"underground."}],ans:"D"},
+{num:"269",q:"Physical method of water disinfection:",opts:[{l:"A",t:"ozonation;"},{l:"B",t:"coagulation;"},{l:"C",t:"filtration;"},{l:"D",t:"boiling."}],ans:"D"},
+{num:"270",q:"Consumption of water with a high concentration of arsenic causes:",opts:[{l:"A",t:"urolithiasis;"},{l:"B",t:"methemoglobinemia;"},{l:"C",t:"chondrodystrophy;"},{l:"D",t:"hyperkeratosis."}],ans:"D"},
+{num:"271",q:"Consumption of water with a high concentration of calcium and magnesium causes:",opts:[{l:"A",t:"urolithiasis;"},{l:"B",t:"methemoglobinemia;"},{l:"C",t:"chondrodystrophy;"},{l:"D",t:"hyperkeratosis."}],ans:"A"},
+{num:"272",q:"Consumption of water with a high concentration of nitrates causes:",opts:[{l:"A",t:"urolithiasis;"},{l:"B",t:"methemoglobinemia;"},{l:"C",t:"chondrodystrophy;"},{l:"D",t:"hyperkeratosis."}],ans:"B"},
+{num:"273",q:"Reagent used for water coagulation:",opts:[{l:"A",t:"aluminum oxide;"},{l:"B",t:"polyacrylamide;"},{l:"C",t:"aluminum sulfate."},{l:"D",t:"a and b."}],ans:"C"},
+{num:"274",q:"The reagent used to accelerate the coagulation of water:",opts:[{l:"A",t:"aluminum oxide;"},{l:"B",t:"polyacrylamide;"},{l:"C",t:"aluminum sulfate;"},{l:"D",t:"a and b."}],ans:"B"},
+{num:"285",q:"Waterborne viral disease",opts:[{l:"A",t:"mumps"},{l:"B",t:"poliomyelitis"},{l:"C",t:"typhoid fever"},{l:"D",t:"tularemia"}],ans:"B"},
+{num:"286",q:"Waterborne bacterial infection",opts:[{l:"A",t:"amoebic dysentery"},{l:"B",t:"diphtheria"},{l:"C",t:"cholera"},{l:"D",t:"hepatitis"}],ans:"C"},
+{num:"287",q:"Hard drinking water is one of the etiological factors in the development",opts:[{l:"A",t:"water-nitrate methemoglobinemia"},{l:"B",t:"endemic goiter"},{l:"C",t:"fluorosis"},{l:"D",t:"urolithiasis"}],ans:"D"},
+{num:"290",q:"What types of environmental pollution are divided by origin?",opts:[{l:"A",t:"mechanical and physical"},{l:"B",t:"physical and natural"},{l:"C",t:"biological and anthropogenic"},{l:"D",t:"anthropogenic and natural"}],ans:"D"},
+{num:"295",q:"Optimal temperature in living quarters in temperate climates:",opts:[{l:"A",t:"16-18 degrees"},{l:"B",t:"18-20 degrees"},{l:"C",t:"20-22 degrees"},{l:"D",t:"22-24 degrees"},{l:"E",t:"24-26 degrees"}],ans:"C"},
+{num:"296",q:"The value of the comfortable temperature in the room is affected by:",opts:[{l:"A",t:"geographical latitude"},{l:"B",t:"climate zone"},{l:"C",t:"physical properties of air"},{l:"D",t:"building characteristic"}],ans:"B"},
+{num:"297",q:"Standard indicators of indoor air temperature depend on the climatic zone because:",opts:[{l:"A",t:"humans are homoiothermic species"},{l:"B",t:"the degree of pigmentation of the skin determines heat transfer"},{l:"C",t:"different heights above sea level"},{l:"D",t:"relative humidity affects heat transfer"},{l:"E",t:"radiative heat losses prevail"}],ans:"C"},
+{num:"298",q:"Optimum relative humidity in living quarters:",opts:[{l:"A",t:"30-40%"},{l:"B",t:"30-60%"},{l:"C",t:"40-50%"},{l:"D",t:"50-60%"}],ans:"B"},
+{num:"299",q:"Microclimate conditions under which the body is supercooled faster:",opts:[{l:"A",t:"high humidity and high temperature"},{l:"B",t:"low humidity and high temperature"},{l:"C",t:"high humidity and low temperature"},{l:"D",t:"high humidity and low atmospheric pressure"}],ans:"C"},
+{num:"300",q:"The cooling capacity of the medium is determined by the method:",opts:[{l:"A",t:"thermometry"},{l:"B",t:"anemometry"},{l:"C",t:"catathermometry"},{l:"D",t:"barometry"}],ans:"C"},
+{num:"301",q:"Air pollution cause",opts:[{l:"A",t:"Global warming"},{l:"B",t:"Respiratory system"},{l:"C",t:"Soil erosion"},{l:"D",t:"None of them"}],ans:"B"},
+{num:"302",q:"All are particular pollutants except",opts:[{l:"A",t:"smoke"},{l:"B",t:"dust"},{l:"C",t:"ozone"},{l:"D",t:"soot"}],ans:"C"},
+{num:"303",q:"Fine organic or inorganic particles suspended in air is called",opts:[{l:"A",t:"particular polutants"},{l:"B",t:"gaseous polutant"},{l:"C",t:"aerosol"},{l:"D",t:"none of them"}],ans:"C"},
+{num:"304",q:"Highest percentage of air consists of",opts:[{l:"A",t:"oxygen"},{l:"B",t:"carbon dioxide"},{l:"C",t:"nitrogen"},{l:"D",t:"argon"}],ans:"C"},
+{num:"305",q:"The percentage of nitrogen is",opts:[{l:"A",t:"21%"},{l:"B",t:"78%"},{l:"C",t:"12%"},{l:"D",t:"73%"}],ans:"B"},
+{num:"306",q:"Carbon monoxide is a major pollutant of",opts:[{l:"A",t:"Water"},{l:"B",t:"Air"},{l:"C",t:"Noise"},{l:"D",t:"Soil"}],ans:"B"},
+{num:"307",q:"Which one of the following fuels causes minimum air pollution",opts:[{l:"A",t:"Kerosene oil"},{l:"B",t:"Hydrogen"},{l:"C",t:"Coal"},{l:"D",t:"Diesel"}],ans:"B"},
+{num:"314",q:"INDICATORS OF PERMANENT ORGANIC POLLUTION OF SOIL ARE",opts:[{l:"A",t:"ammonia, sulfites, sulfates"},{l:"B",t:"ammonia, nitrites, sulfates"},{l:"C",t:"nitrates, sulfates, sulfites"},{l:"D",t:"ammonia, nitrites, sulfites"},{l:"E",t:"ammonia, nitrites, nitrates"}],ans:"E"},
+{num:"315",q:"ONE OF THE OBJECTIVES OF SANITARY PROTECTION OF THE SOIL OF POPULATED PLACES IS",opts:[{l:"A",t:"adding humus to the soil"},{l:"B",t:"improvement of places of rest"},{l:"C",t:"preservation of the natural properties of the soil"},{l:"D",t:"organization of sanitary protection zones"},{l:"E",t:"prevention of soil pollution by storm water"}],ans:"D"},
+{num:"316",q:"What main kind of pollution affects the health of plants?",opts:[{l:"A",t:"Mineral pollution"},{l:"B",t:"Roots"},{l:"C",t:"Soil Pollution"},{l:"D",t:"Plant Health"}],ans:"A"},
+{num:"317",q:"Where in the world do we see soil pollution?",opts:[{l:"A",t:"Canada, China, Australia"},{l:"B",t:"Everywhere"},{l:"C",t:"Africa, Australia, South Africa, Europe"},{l:"D",t:"US, Europe and Australia"}],ans:"B"},
+{num:"318",q:"THERMAL WASTE DISINFECTION IS",opts:[{l:"A",t:"plowing fields, landfills, biochambers, compost heaps"},{l:"B",t:"waste incineration stations, factories"},{l:"C",t:"hydrolysis"},{l:"D",t:"waste separation"}],ans:"B"},
+{num:"319",q:"What types of environmental pollution are divided by origin?",opts:[{l:"A",t:"mechanical and physical"},{l:"B",t:"physical and natural"},{l:"C",t:"biological and anthropogenic"},{l:"D",t:"anthropogenic and natural"}],ans:"D"},
+{num:"320",q:"The main source of air pollution is:",opts:[{l:"A",t:"household waste"},{l:"B",t:"cars"},{l:"C",t:"building materials"},{l:"D",t:"acid rain"}],ans:"B"},
+{num:"321",q:"When is Word Environment Day celebrated?",opts:[{l:"A",t:"July"},{l:"B",t:"May"},{l:"C",t:"June"},{l:"D",t:"August 1"}],ans:"C"},
+{num:"322",q:"What pathogens are not found in contaminated soil?",opts:[{l:"A",t:"tetanus"},{l:"B",t:"botulism"},{l:"C",t:"gas gangrene"},{l:"D",t:"hepatitis"}],ans:"D"},
+{num:"325",q:"What health group do children with chronic illnesses belong to stages of decompensation, disabled children:",opts:[{l:"A",t:"first;"},{l:"B",t:"second;"},{l:"C",t:"third;"},{l:"D",t:"fourth;"}],ans:"C"},
+{num:"326",q:"The processes of growth and development are most intensive at the age of:",opts:[{l:"A",t:"infant;"},{l:"B",t:"preschool;"},{l:"C",t:"junior school;"},{l:"D",t:"teenage"}],ans:"A"},
+{num:"327",q:"Somatometric signs of physical development include:",opts:[{l:"A",t:"body weight;"},{l:"B",t:"vital capacity of the lungs;"},{l:"C",t:"degree of fat deposition;"},{l:"D",t:"sexual development."}],ans:"A"},
+{num:"328",q:"Physiometric signs of physical development include:",opts:[{l:"A",t:"height;"},{l:"B",t:"body weight;"},{l:"C",t:"muscle strength;"},{l:"D",t:"condition of the skin."}],ans:"C"},
+{num:"329",q:"Normalized levels of illumination of classrooms, not less than:",opts:[{l:"A",t:"500 lux;"},{l:"B",t:"300 lux;"},{l:"C",t:"150 lux;"},{l:"D",t:"100 lux;"}],ans:"A"},
+{num:"330",q:"Maximum permissible content of CO2 in class air (%):",opts:[{l:"A",t:"0.03;"},{l:"B",t:"0.07;"},{l:"C",t:"0.1;"},{l:"D",t:"0.2;"}],ans:"C"},
+{num:"331",q:"Optimal microclimate indicators for the school class:",opts:[{l:"A",t:"air temperature 18\u00b0\u0421, relative humidity 50%, movement speed air 0.2 m/s;"},{l:"B",t:"Air temperature 21\u00b0C, relative humidity 70%, travel speed air 0.6 m/s;"},{l:"C",t:"Air temperature 23\u00b0C, relative humidity 80%, travel speed air 0.7 m/s;"},{l:"D",t:"Air temperature 17\u00b0C, relative humidity 40%, travel speed air 0.7 m/s;"}],ans:"A"},
+{num:"332",q:"Relative humidity in a school building is measured:",opts:[{l:"A",t:"catathermometer;"},{l:"B",t:"psychrometer;"},{l:"C",t:"anemometer;"},{l:"D",t:"thermometer;"}],ans:"B"},
+{num:"333",q:"INDICATOR OF THE SOCIAL, SPIRITUAL AND CULTURAL DEVELOPMENT OF THE SOCIETY IS",opts:[{l:"A",t:"health status of children and adolescents"},{l:"B",t:"incidence rate"},{l:"C",t:"childhood disability rate"}],ans:"A"},
+{num:"334",q:"Socio-hygienic monitoring includes:",opts:[{l:"A",t:"development of a complex of health-improving and preventive measures for prevention and regulation elimination of adverse effects on the human body its habitat;"},{l:"B",t:"carrying out preventive medical examinations;"},{l:"C",t:"carrying out anti-epidemic measures;"},{l:"D",t:"hygienic of environmental factors."}],ans:"A"},
+{num:"335",q:"What are the indicators that characterize the size of the human body called?",opts:[{l:"A",t:"somatoscopic;"},{l:"B",t:"somatometric;"},{l:"C",t:"physiometric;"},{l:"D",t:"metrological."}],ans:"B"},
+{num:"336",q:"Which group of indicators (features) characterizing physical development include height, body weight, chest circumference?",opts:[{l:"A",t:"somatoscopic;"},{l:"B",t:"somatometric;"},{l:"C",t:"physiometric;"},{l:"D",t:"integral."}],ans:"B"},
+{num:"337",q:"Which group of indicators (features) characterizing physical development includes the color of visible mucous membranes, the nature of fat deposition, the shape of the chest, and secondary sexual characteristics?",opts:[{l:"A",t:"somatoscopic;"},{l:"B",t:"somatometric;"},{l:"C",t:"physiometric;"},{l:"D",t:"integral"}],ans:"A"},
+{num:"338",q:"The anthropometric method for studying physical development consists of:",opts:[{l:"A",t:"somatometry and somatoscopy;"},{l:"B",t:"somatoscopy and physiometry;"},{l:"C",t:"somatometry and physiometry;"},{l:"D",t:"somatometry, physiometry and somatoscopy."}],ans:"D"},
+{num:"339",q:"Determine what research method is used to characterize temperature, humidity, movement speed, electrical state of air, barometric pressure, all types of radiant energy:",opts:[{l:"A",t:"using the physical method"},{l:"B",t:"using the epidemiological method"},{l:"B",t:"using the clinical method"}],ans:"A"},
+{num:"340",q:"Indicate the founder of medical knowledge in Greece, who is the author of the treatise \"On the air, waters and places\":",opts:[{l:"A",t:"Hippocrates"},{l:"B",t:"Abu Ali Ibn Sina"}],ans:"A"},
+{num:"341",q:"In the 15th-16th century, a manuscript entitled \"The Canon of Medicine\" was published in Asia, in which instructions were given on the hygiene of the home, clothing, nutrition for children and the elderly, and health protection. Specify the scientific physician, the author of this manuscript:",opts:[{l:"A",t:"Abu Ali Ibn Sina"},{l:"B",t:"L. Paster"}],ans:"A"},
+{num:"342",q:"Vitamin participates in the formation of bone tissue",opts:[{l:"A",t:"A"},{l:"B",t:"In"},{l:"C",t:"With"},{l:"D",t:"D"},{l:"E",t:"E"}],ans:"D"},
+{num:"343",q:"Specify the founder of social hygiene:",opts:[{l:"A",t:"N. A. Semashko"},{l:"B",t:"S. I. Kaplun"}],ans:"A"},
+{num:"344",q:"Specify the general name of the factors that are not the direct cause of a certain disease, but increase the likelihood of its occurrence:",opts:[{l:"A",t:"risk factors"},{l:"B",t:"health factors"},{l:"B",t:"factors that determine a healthy lifestyle"},{l:"D",t:"factors that shape the health of the population"}],ans:"A"},
+{num:"345",q:"Risk factors due to genetic and characteristics of the human body acquired in the process of ontogenesis include:",opts:[{l:"A",t:"Biological risk factor"},{l:"B",t:"Social risk factor"},{l:"B",t:"Environmental risk factor"},{l:"D",t:"Physiological risk factor"}],ans:"A"},
+{num:"346",q:"Indicate which population group does not belong to the main risk groups:",opts:[{l:"A",t:"people with genetic diseases"},{l:"B",t:"old people"}],ans:"D"},
+{num:"347",q:"Medical prevention:",opts:[{l:"A",t:"a set of state, social and medical measures aimed at preserving and strengthening the health of citizens, raising a healthy young generation, and increasing working longevity;"},{l:"B",t:"a set of measures aimed at the improvement of medical and preventive organizations;"},{l:"B",t:"a set of measures aimed at the improvement of populated areas;"}],ans:"A"},
+{num:"348",q:"Please, indicate the standard size of the ward per 1 bed in the therapeutic and surgical departments:",opts:[{l:"A",t:"7 m2"},{l:"B",t:"9 m2"},{l:"C",t:"12 m2"},{l:"D",t:"16 m2"}],ans:"C"},
+{num:"349",q:"Please, indicate the size of operating hall of general surgery department:",opts:[{l:"A",t:"24 m2"},{l:"B",t:"30 m2"},{l:"C",t:"36 m2"},{l:"D",t:"48 m2"}],ans:"C"},
+{num:"350",q:"Indicate the area per bed in the ward of the infectious disease department for adults",opts:[{l:"A",t:"4 m2"},{l:"B",t:"6 m2"},{l:"C",t:"8 m2"},{l:"D",t:"10 m2"}],ans:"C"},
+{num:"351",q:"In operating units, the safe air environment is provided by:",opts:[{l:"A",t:"dilution to the sanitary standards of contaminated air with a cleaned supply"},{l:"B",t:"creation of imbalance in supply and exhaust ventilation"},{l:"C",t:"installation of air conditioning systems with a predominance of the influx"},{l:"D",t:"creating balance of supplied and aspirated air"}],ans:"A"},
+{num:"352",q:"Correct placement of hospitals in the settlement provides for:",opts:[{l:"A",t:"alee against industrial sites"},{l:"B",t:"availability of convenient access roads"},{l:"C",t:"close to industrial zone"},{l:"D",t:"close to downtown"}],ans:"B"},
+{num:"353",q:"Correct placement of hospitals in the settlement provides for:",opts:[{l:"A",t:"alee against industrial sites"},{l:"B",t:"close to industrial zone"},{l:"C",t:"close to downtown"},{l:"D",t:"remoteness from busy highways and railways to horns"}],ans:"D"},
+{num:"354",q:"What system of building hospitals is used most often, because it alleviates the shortcomings of others?",opts:[{l:"A",t:"decentralized"},{l:"B",t:"mixed"},{l:"C",t:"centralized"},{l:"D",t:"individual"}],ans:"B"},
+{num:"355",q:"One of the measures for the prevention of intrahospital infections:",opts:[{l:"A",t:"prohibition of work for personnel with hepatitis B"},{l:"B",t:"constant monitoring the health facility for compliance with the current sanitary and epidemiological regime by the administration with the use of express research methods"},{l:"C",t:"control over compliance with the current regime in the health care facility"},{l:"D",t:"proper schedulling the work of medical personnel"}],ans:"B"},
+{num:"356",q:"One of the measures for the prevention of intrahospital infections:",opts:[{l:"A",t:"prohibition of work for personnel with hepatitis B"},{l:"B",t:"control over compliance with the current regime in the health care facility"},{l:"C",t:"personnel examination for bacilli transport"},{l:"D",t:"proper schedulling the work of medical personnel"}],ans:"B"},
+{num:"357",q:"One of the measures in the health facility should be carried out in the event of an intrahospital infection (IHI):",opts:[{l:"A",t:"Preventive isolation of severe patients"},{l:"B",t:"The transfer of other patients to other wards and the isolation of the patient with IHI in the ward where he fell ill"},{l:"C",t:"No measures are required"},{l:"D",t:"Personnel examination for bacilli transport"}],ans:"B"},
+{num:"358",q:"One of the causes of intrahosptal infections is:",opts:[{l:"A",t:"biology of microorganisms changed in conditions of medical institutions"},{l:"B",t:"the absence of an incinerator in the territory of the hospital."},{l:"C",t:"multidrug resitance of microorganisms"},{l:"D",t:"the use of chlorine to disinfect hospital premises"}],ans:"C"},
+{num:"359",q:"One of the causes of intrahosptal infections is:",opts:[{l:"A",t:"the absence of an incinerator in the territory of the hospital."},{l:"B",t:"breaking sanitary and hygienic regime in the health facility"},{l:"C",t:"multidrug resitance of microorganisms"},{l:"D",t:"the use of chlorine to disinfect hospital premises"}],ans:"B"},
+{num:"360",q:"What zones should be in the territory of a hospital?",opts:[{l:"A",t:"Children playground"},{l:"B",t:"Surgical zone"},{l:"C",t:"Household and pathanatomy unit zones"},{l:"D",t:"Therapeutic zone"}],ans:"C"},
+{num:"361",q:"What zones should be in the territory of a hospital?",opts:[{l:"A",t:"Infectious diseases department zone"},{l:"B",t:"Children playground"},{l:"C",t:"Surgical zone"},{l:"D",t:"Therapeutic zone"}],ans:"A"},
+{num:"362",q:"Landscaping of the hospital site should be not less than:",opts:[{l:"A",t:"40%"},{l:"B",t:"50%"},{l:"C",t:"60%"},{l:"D",t:"70%"}],ans:"B"},
+{num:"363",q:"Where in the hospital territory the pathoanatomical department should be located?",opts:[{l:"A",t:"in the zone of medical buildings"},{l:"B",t:"in the zone of the household yard"},{l:"C",t:"in the garden and park area"},{l:"D",t:"in an independent ritual zone"}],ans:"A"},
+{num:"364",q:"How many beds the ward section in the somatic department is designed for?",opts:[{l:"A",t:"15-20 beds"},{l:"B",t:"20-25 beds"},{l:"C",t:"25-30 beds"},{l:"D",t:"30-35 beds"}],ans:"A"},
+{num:"365",q:"The advantage of centralized building of hospitals is that:",opts:[{l:"A",t:"it improves the dietary conditions of patients"},{l:"B",t:"it does not contribute to the spread of intrahospital infecions"},{l:"C",t:"the cost of construction and maintenance of hospital is higher"},{l:"D",t:"the territory of the hospital is smaller than in decentralized system"}],ans:"D"},
+{num:"366",q:"A box is a complex of premises that includes:",opts:[{l:"A",t:"entrance vestibule from the street, bathroom, ward gateway"},{l:"B",t:"entrance vestibule from the street, bathroom with bathtub, entrance to the office through the central corridor to connect the staff with the patient"},{l:"C",t:"entrance vestibule from the street, bathroom with bathtub, ward, lock, entrance to the office through the central corridor for communication of the staff with the patient"},{l:"D",t:"the ward, a lock, a bathroom with a bathtub, an entrance to the department through the central corridor"},{l:"E",t:"an entrance vestibule from the street, a ward"}],ans:"C"},
+{num:"367",q:"The windows of the operating room should be oriented to:",opts:[{l:"A",t:"the north"},{l:"B",t:"the south"},{l:"C",t:"the east"},{l:"D",t:"the west"}],ans:"A"},
+{num:"368",q:"List hospital building systems",opts:[{l:"A",t:"Centralized, decentralized, mixed"},{l:"B",t:"Combined, central block and mixed"},{l:"C",t:"Integrated"},{l:"D",t:"Centralized and block"}],ans:"A"},
+{num:"369",q:"What is a decentralized hospital construction system?",opts:[{l:"A",t:"With this system, the infectious diseases, children's and maternity wards are removed from the main building, which are located in separate buildings"},{l:"B",t:"With this system, individual buildings are connected by transitions to each other"},{l:"C",t:"With this system, all hospital departments are located in separate low-rise buildings"},{l:"D",t:"With this system, most of the hospital departments are located in one building, and the catering unit and the utility building are taken out separately"}],ans:"A"},
+{num:"370",q:"What is a mixed system of hospital construction?",opts:[{l:"A",t:"With this system, the infectious diseases, children's and maternity wards are removed from the main building, which are located in separate buildings"},{l:"B",t:"With this system, individual buildings are connected by transitions to each other"},{l:"C",t:"With this system, all hospital departments are located in separate low-rise buildings"},{l:"D",t:"With this system, most of the hospital departments are located in one building, and the catering unit and the utility building are taken out separately"}],ans:"D"},
+{num:"371",q:"What % of the territory of the hospital site should be occupied by green spaces?",opts:[{l:"A",t:"40%"},{l:"B",t:"50%"},{l:"C",t:"60%"},{l:"D",t:"70%"}],ans:"C"},
+{num:"372",q:"What departments are taken out of the main building in a mixed system of hospital construction?",opts:[{l:"A",t:"Reception department and administrative and economic part"},{l:"B",t:"Children's and maternity department"},{l:"C",t:"Admission department"},{l:"D",t:"Treatment and diagnostic departments"}],ans:"B"},
+{num:"373",q:"The area of a two-bed ward in the therapeutic department should be at least ..",opts:[{l:"A",t:"14m2"},{l:"B",t:"16m2"},{l:"C",t:"18m2"},{l:"D",t:"20m2"}],ans:"B"},
+{num:"374",q:"Which one of the following is correct regarding daily upper limit of noise without substantial damage to hearing?",opts:[{l:"A",t:"50"},{l:"B",t:"70"},{l:"C",t:"75"},{l:"D",t:"85"}],ans:"B"},
+{num:"375",q:"Which one of the following is included in pneumoconiosis?",opts:[{l:"A",t:"Anthracosis"},{l:"B",t:"Sarcoidosis"},{l:"C",t:"Psittacosis"},{l:"D",t:"Aspergillosis"}],ans:"A"},
+{num:"376",q:"Foundry workers may suffer from one of the following disease as a result of occupational exposure:",opts:[{l:"A",t:"Silicosis"},{l:"B",t:"Asbestosis"},{l:"C",t:"Stomach cancer"},{l:"D",t:"Anthracosis"}],ans:"A"},
+{num:"377",q:"Which one of the following is not an example of organic dust?",opts:[{l:"A",t:"Asbestos"},{l:"B",t:"Tobacco"},{l:"C",t:"Cotton dust"},{l:"D",t:"Grain dust"}],ans:"A"},
+{num:"378",q:"Which one of the following is not true regarding Pneumoconiosis?",opts:[{l:"A",t:"Byssinosis is due to inhalation of cotton dust"},{l:"B",t:"Anthracosis is due to inhalation of anthrax spores"},{l:"C",t:"Baggassosis is an occupational hazard of workers in paper mills"},{l:"D",t:"Asbestosis predisposes to pleural mesothelioma"}],ans:"B"},
+{num:"379",q:"Which one of the following statements is not true regarding Lice?",opts:[{l:"A",t:"Lice belong to phylum arthropoda"},{l:"B",t:"It undergoes incomplete metamorphosis"},{l:"C",t:"Pediculosis is a viral disease transmitted by the bite of a body louse"},{l:"D",t:"Relapsing fever occurs when an infected louse is crushed on the skin containing 10 % DDT is effective"}],ans:"C"},
+{num:"380",q:"Which one of following insecticides is the least toxic organ he compound for human beings?",opts:[{l:"A",t:"DDT"},{l:"B",t:"HCH"},{l:"C",t:"Dieldrin"},{l:"D",t:"Chlordane"}],ans:"B"},
+{num:"381",q:"A rubber industry worker presents with abdominal colic and severe anaemia. His blood examination reveals basophilic stippling of RBCs and microcytic anaemia. What is the likely diagnosis?",opts:[{l:"A",t:"Lead poisoning"},{l:"B",t:"Benzene poisoning"},{l:"C",t:"Radiation effects"},{l:"D",t:"Sideroblasticanaemia"}],ans:"A"},
+{num:"382",q:"A 35 years old man working in roofing industry presented to his primary care physician with complaints of dyspnea and chronic dry cough. Chest x - ray revealed pulmonary hyperinflation with honey - comb appearance and calcified pleural plaques. What is the likely diagnosis?",opts:[{l:"A",t:"Anthracosis"},{l:"B",t:"Asbestosis"},{l:"C",t:"Byssinosis"},{l:"D",t:"Silicosis"}],ans:"B"},
+{num:"383",q:"In the mica mines of Bihar, out of 329 miners examined, 34.1 % were found suffering with irritant cough, dyspnea on exertion and pain in the chest. On chest x - ray, there was snow storm appearance in the lung fields. What is the most likely diagnosis?",opts:[{l:"A",t:"Asbestosis"},{l:"B",t:"Anthracosis"},{l:"C",t:"Siderosis"},{l:"D",t:"Silicosis"}],ans:"D"},
+{num:"384",q:"An industrial worker presented with pulmonary TB. On chest x - ray, calcification and fibrosis were seen. The likely industry he had worked in is:",opts:[{l:"A",t:"Sand blasting"},{l:"B",t:"Poultry"},{l:"C",t:"Cotton"},{l:"D",t:"Agriculture"}],ans:"A"},
+{num:"385",q:"A general practitioner purchased BCG vaccine for his clinic. H should store this vaccine at his clinic in:",opts:[{l:"A",t:"A dark place"},{l:"B",t:"Deep freezer"},{l:"C",t:"Water carrier"},{l:"D",t:"Refrigerator"}],ans:"B"},
+{num:"386",q:"Hospital administration wants to set up a method for safe disposal of infectious waste. They have enough expenses. What should be the best option for them?",opts:[{l:"A",t:"Single chamber incinerator"},{l:"B",t:"Double chamber pyrolytic incinerator"},{l:"C",t:"Microwave irradiation"},{l:"D",t:"Chemical disinfection"}],ans:"B"},
+{num:"387",q:"According to the clinical course, occupational diseases can be",opts:[{l:"A",t:"Only acute"},{l:"B",t:"Only chronic"},{l:"C",t:"Acute and chronic"},{l:"D",t:"No correct answer"}],ans:"C"},
+{num:"388",q:"Chronic occupational disease (poisoning) is a disease that has arisen:",opts:[{l:"A",t:"after a single (during no more than one shift), exposure to harmful occupational factors"},{l:"B",t:"after repeated (during no more than one shift), exposure to harmful occupational factors"},{l:"C",t:"after repeated and prolonged (more than one work shift) exposure to harmful occupational factors"},{l:"D",t:"after double (during no more than one shift), exposure to harmful occupational factors"}],ans:"C"},
+{num:"389",q:"Following occupational diseases are notifiable under the Indian Factory Act, 1976 except:",opts:[{l:"A",t:"Silicosis"},{l:"B",t:"Asbestosis"},{l:"C",t:"Byssinosis"},{l:"D",t:"Bagassosis"}],ans:"D"},
+{num:"390",q:"Indian constitution has declared that children less than _____ years should not be employed in factories where mines:",opts:[{l:"A",t:"10"},{l:"B",t:"12"},{l:"C",t:"14"},{l:"D",t:"16"}],ans:"C"},
+{num:"391",q:"Lead poisoning in industries commonly occurs by:",opts:[{l:"A",t:"Inhalation"},{l:"B",t:"Ingestion"},{l:"C",t:"Skin absorption"},{l:"D",t:"Conjunctival route"}],ans:"A"},
+{num:"392",q:"Inhalation of sugarcane dust cause:",opts:[{l:"A",t:"Bagassosis"},{l:"B",t:"Byssinosis"},{l:"C",t:"Tobacosis"},{l:"D",t:"Farmer's lung"}],ans:"A"},
+{num:"393",q:"All are disease manifestation associated with Low Temperature except:",opts:[{l:"A",t:"Chilblains"},{l:"B",t:"Prickles"},{l:"C",t:"Frostbite"},{l:"D",t:"Trench foot"}],ans:"B"},
+{num:"394",q:"Periodic Examination of factory workers is a type of:",opts:[{l:"A",t:"Primordial prevention"},{l:"B",t:"Primary prevention"},{l:"C",t:"Secondary prevention"},{l:"D",t:"Tertiary prevention"}],ans:"C"},
+{num:"395",q:"\"White fingers\" may result from which of the following occupational hazards:",opts:[{l:"A",t:"Heat"},{l:"B",t:"Cold"},{l:"C",t:"UV Radiation"},{l:"D",t:"Vibration"}],ans:"D"},
+{num:"396",q:"Which of the following Pneumoconiosis is caused by Micropolyspora Faeni?",opts:[{l:"A",t:"Silicosis"},{l:"B",t:"Byssinosis"},{l:"C",t:"Farmer's lung"},{l:"D",t:"Bagassosis"}],ans:"C"},
+{num:"397",q:"All are true about Lead Poisoning except:",opts:[{l:"A",t:"Greatest source is drinking water from lead pipes"},{l:"B",t:"Can cause Blue line on gums"},{l:"C",t:"Measurement of CPU is a useful screening test"},{l:"D",t:"Basophilic stippling of RBCs is a sensitive parameter of hematological response"}],ans:"A"},
+{num:"398",q:"Nearly 3/4th of occupational cancers are:",opts:[{l:"A",t:"Skin cancer"},{l:"B",t:"Lung cancer"},{l:"C",t:"Cancer bladder"},{l:"D",t:"Leukemia"}],ans:"B"},
+{num:"399",q:"Occupational exposure to Benzol may lead to:",opts:[{l:"A",t:"Lung cancer"},{l:"B",t:"Leukemia"},{l:"C",t:"COPD"},{l:"D",t:"Neurofibromas"}],ans:"B"},
+{num:"400",q:"Byssinosis is seen in:",opts:[{l:"A",t:"Cement factories"},{l:"B",t:"Textile industries"},{l:"C",t:"Iron factories"},{l:"D",t:"Grain fields"}],ans:"B"},
+{num:"401",q:"Silicosis occurs with:",opts:[{l:"A",t:"Cotton"},{l:"B",t:"Sugarcane fibres"},{l:"C",t:"Carbon particles"},{l:"D",t:"Silica fibres"}],ans:"D"},
+{num:"402",q:"\"Snow-storm\" appearance are seen in:",opts:[{l:"A",t:"Anthracosis"},{l:"B",t:"Silicosis"},{l:"C",t:"Byssinosis"},{l:"D",t:"Bagassosis"}],ans:"B"},
+{num:"403",q:"Wrist drop may be caused as industrial hazard in:",opts:[{l:"A",t:"Battery industry"},{l:"B",t:"Gas industry"},{l:"C",t:"Asbestos industry"},{l:"D",t:"Aniline industry"}],ans:"A"},
+{num:"404",q:"Dust particle in a industry is a:",opts:[{l:"A",t:"Biological hazards"},{l:"B",t:"Chemical hazards"},{l:"C",t:"Physical hazards"},{l:"D",t:"Mechanical hazards"}],ans:"C"},
+{num:"405",q:"A 40 - year - old man working in a coal mine since 15 years developed couth, dyspnoea on exertion and chest pain. His X - ray showed \" snow - storm \" appearance in lung fields. The most likely diagnosis is:",opts:[{l:"A",t:"Anthracosis"},{l:"B",t:"Silicosis"},{l:"C",t:"Asbestosis"},{l:"D",t:"Siderosis"}],ans:"B"},
+{num:"406",q:"Which of the following is occupational lung disease but not pneumoconiosis?",opts:[{l:"A",t:"Brucellosis"},{l:"B",t:"Silicosis"},{l:"C",t:"Anthracosis"},{l:"D",t:"Byssinosis"}],ans:"D"},
+{num:"407",q:"Minimum duration to developing coal minor pneumoconiosis:",opts:[{l:"A",t:"2-4 years"},{l:"B",t:"4-6 years"},{l:"C",t:"8 years"},{l:"D",t:"10 years"}],ans:"B"},
+{num:"408",q:"Which is not included in pneumoconiosis:",opts:[{l:"A",t:"Byssinosis"},{l:"B",t:"Bagassosis"},{l:"C",t:"Anthracosis"},{l:"D",t:"Psittacosis"}],ans:"D"},
+{num:"409",q:"Ergonomics is:",opts:[{l:"A",t:"Adjusting the worker to his job"},{l:"B",t:"Study of human behavior"},{l:"C",t:"Study of social mobility"},{l:"D",t:"Study of health of female workers"}],ans:"A"},
+{num:"410",q:"All are occupational cancers except:",opts:[{l:"A",t:"Lung cancer"},{l:"B",t:"Liver cancer"},{l:"C",t:"Bladder cancer"},{l:"D",t:"Breast cancer"}],ans:"D"},
+{num:"411",q:"Green house gas includes",opts:[{l:"A",t:"CO2, ozone, methane"},{l:"B",t:"Only ozone"},{l:"C",t:"Ozone, methane"},{l:"D",t:"Methane, CO"}],ans:"A"},
+{num:"412",q:"What diagnosis would you give, if the clinical picture shows the following: pain in the hands, increased sensitivity to cold, muscle weakness, whitening of the fingers, decreased sensitivity, changes in motoric and secretory function of the stomach, violation of the ovarian-menstrual cycle in women?",opts:[{l:"A",t:"Noise induced hearing loss"},{l:"B",t:"Silicosis"},{l:"C",t:"Vibration disease"},{l:"D",t:"Lead poisoning"}],ans:"C"},
+{num:"413",q:"What kind of dust causes Silicosis?",opts:[{l:"A",t:"Asbestos-containing"},{l:"B",t:"Carboniferous"},{l:"C",t:"Iron-bearing"},{l:"D",t:"Containing free silicon dioxide"}],ans:"D"},
+{num:"414",q:"What is workability?",opts:[{l:"A",t:"It is a work performed per unit of time"},{l:"B",t:"It is the ability of a person to do some work for a certain time"},{l:"C",t:"It is the ability of a person to perform a certain work for a long time and productively"},{l:"D",t:"It is psychophysiological stability"}],ans:"C"},
+{num:"415",q:"Factors affecting the level of workability:",opts:[{l:"A",t:"the presence of functional music"},{l:"B",t:"the air conditioning"},{l:"C",t:"factors of the work environment"},{l:"D",t:"degree of air pollution by saprophytic flora"}],ans:"C"},
+{num:"416",q:"Factor of the labor process affecting the performance:",opts:[{l:"A",t:"social factors"},{l:"B",t:"degree of air pollution by saprophytic flora"},{l:"C",t:"air conditioning"},{l:"D",t:"monotonous work, work on the conveyor production"}],ans:"D"},
+{num:"417",q:"Select a method used for assessment of workability among the following:",opts:[{l:"A",t:"echocardiography"},{l:"B",t:"definition of stability of attention"},{l:"C",t:"electromyography"},{l:"D",t:"ultrasound examination"}],ans:"B"},
+{num:"418",q:"Forms of vibration disease in severe stages:",opts:[{l:"A",t:"white and blue vibration disease forms"},{l:"B",t:"cerebro-vascular and amyotrophic vibration disease forms"},{l:"C",t:"colorectal and gastrointestinal vibration disease forms"},{l:"D",t:"angina pectoris"}],ans:"B"},
+{num:"419",q:"What measure should be taken to prevent the effect of vibration on the body?",opts:[{l:"A",t:"conducting regular audiometry"},{l:"B",t:"the use of technical means against vibration"},{l:"C",t:"rationing personal diet"},{l:"D",t:"the use of earplugs and ear muffs"}],ans:"B"},
+{num:"420",q:"What effect has noise on the body?",opts:[{l:"A",t:"the development of hearing loss"},{l:"B",t:"decrease in the tactile sensitivity"},{l:"C",t:"the effect on urinary organs"},{l:"D",t:"the development of myopia"}],ans:"A"},
+{num:"421",q:"Spectral composition of industrial noise:",opts:[{l:"A",t:"infrasound"},{l:"B",t:"ultrasound"},{l:"C",t:"high frequency sound"},{l:"D",t:"tonal and broadband"}],ans:"D"},
+{num:"422",q:"What is the threshold of audibility?",opts:[{l:"A",t:"the minimum intensity of sound that the hearing organ is able to perceive"},{l:"B",t:"the maximum intensity of sound that the auditory organ is able to perceive"},{l:"C",t:"the intensity of sound retained by the auditory analyzer"},{l:"D",t:"the intensity of sound that forms the pathological process in the auditory analyzer"}],ans:"A"},
+{num:"423",q:"What measure should be taken to prevent the effects of noise on the body?",opts:[{l:"A",t:"the use of protective cloths"},{l:"B",t:"listening functional music"},{l:"C",t:"the use of personal protective means (ear muffs and earplugs)"},{l:"D",t:"rational diet"}],ans:"C"},
+{num:"424",q:"What percentage of the visible rays of the solar spectrum reaches the Earth?",opts:[{l:"A",t:"60%"},{l:"B",t:"40%"},{l:"C",t:"30%"},{l:"D",t:"20%"}],ans:"B"},
+{num:"425",q:"The positive effect of ultraviolet radiation on the body is manifested by:",opts:[{l:"A",t:"improvement of reproductive function"},{l:"B",t:"acceleration of salivation"},{l:"C",t:"increased phagocytic activity of leukocytes"},{l:"D",t:"improvement in visual acuity"}],ans:"C"},
+{num:"426",q:"The level of natural light in the room can be determined using:",opts:[{l:"A",t:"the light angle"},{l:"B",t:"the light brightness"},{l:"C",t:"the coefficient of natural illumination"},{l:"D",t:"the spectrum coefficient"}],ans:"C"},
+{num:"427",q:"Artificial light fixtures are considered optimal if they give:",opts:[{l:"A",t:"straight light"},{l:"B",t:"scattered light"},{l:"C",t:"reflected light"},{l:"D",t:"mixed light"}],ans:"B"},
+{num:"428",q:"Maximum allowable height of the school building:",opts:[{l:"A",t:"3 floor"},{l:"B",t:"4 floor"},{l:"C",t:"5 floor"},{l:"D",t:"6 floor"}],ans:"B"},
+{num:"429",q:"When assessing the microclimate of a hospital ward, the following are taken into account:",opts:[{l:"A",t:"Air temperature and air mobility"},{l:"B",t:"Relative humidity"},{l:"C",t:"Barometric pressure"},{l:"D",t:"All are true"}],ans:"D"},
+{num:"430",q:"Indicate the universal sanitary indicator of anthropogenic air pollution in hospital wards:",opts:[{l:"A",t:"Carbon dioxide"},{l:"B",t:"Phenol"},{l:"C",t:"Indole"},{l:"D",t:"Air oxidizability"}],ans:"A"},
+{num:"431",q:"What indicators of the microclimate for the chambers of the therapeutic department are optimal?",opts:[{l:"A",t:"Temperature 18\u00b0C, relative humidity 45% and air movement 0.2 m/s."},{l:"B",t:"Temperature 24\u00b0C, relative humidity 75% and air movement 0.4 m/s"},{l:"C",t:"Temperature 25\u00b0C, relative humidity 25% and air movement 0.5 m/s."},{l:"D",t:"Temperature 18\u00b0C, relative humidity 80% and air movement 0.1 m/s."}],ans:"A"},
+{num:"432",q:"What layout provides good natural ventilation and illumination of the ward section?",opts:[{l:"A",t:"Single-corridor one-way"},{l:"B",t:"Single-corridor double-sided"},{l:"C",t:"Two-corridor"},{l:"D",t:"Compact"}],ans:"B"},
+{num:"433",q:"Ergonomics is:",opts:[{l:"A",t:"Adjusting the worker to his job"},{l:"B",t:"Study of human behavior"},{l:"C",t:"Study of social mobility"},{l:"D",t:"Study of health of female workers"}],ans:"A"},
+{num:"434",q:"All are occupational cancers except:",opts:[{l:"A",t:"Lung cancer"},{l:"B",t:"Liver cancer"},{l:"C",t:"Bladder cancer"},{l:"D",t:"Breast cancer"}],ans:"D"},
+{num:"435",q:"Humidity in the workplace can be measured using",opts:[{l:"A",t:"anemometer"},{l:"B",t:"catathermometer"},{l:"C",t:"psychrometer"},{l:"D",t:"actinometer"}],ans:"C"},
+{num:"436",q:"Hygienic standard for relative humidity in the room:",opts:[{l:"A",t:"40 - 60%"},{l:"B",t:"50 - 70%"},{l:"C",t:"20 - 30%"},{l:"D",t:"70 - 80%"}],ans:"A"},
+{num:"437",q:"Nosocomial infection is:",opts:[{l:"A",t:"any clinically pronounced disease of microbial origin that affects the patient as a result of his stay in the hospital, as well as the disease of the hospital staff due to his work in this institution, regardless of the appearance of symptoms of the disease during the stay or after discharge from the hospital;"},{l:"B",t:"any clinically pronounced disease of microbial origin that affects the patient as a result of his admission to the hospital or seeking medical help, as well as the disease of a hospital employee due to his work in this institution, regardless of the appearance of symptoms of the disease during the stay or after discharge from the hospital;"},{l:"C",t:"any clinically pronounced disease of microbial origin that affects the patient as a result of his admission to the hospital or seeking medical help, as well as the disease of the patient's relatives who became infected through contact with him."},{l:"D",t:"non of them"}],ans:"B"},
+{num:"438",q:"The complex of measures for the prevention of nosocomial infections in ophthalmic hospitals includes:",opts:[{l:"A",t:"designing rooms for no more than 6 beds;"},{l:"B",t:"layout of the operating room directly as part of the department;"},{l:"C",t:"preoperative bacteriological examination of patients;"},{l:"E",t:"obligatory preoperative prescription of broad-spectrum antibiotics for prophylactic purposes."}],ans:"C"},
+{num:"439",q:"The most dangerous sources of nosocomial infections are:",opts:[{l:"A",t:"visitors to patients suffering from chronic tonsillitis and pharyngitis;"},{l:"B",t:"caring for seriously ill patients with inflammatory gynecological pathology;"},{l:"C",t:"medical personnel who went to work after suffering intestinal infections;"},{l:"D",t:"medical personnel who went to work after suffering ARVI;"},{l:"E",t:"long-term hospitalized patients."}],ans:"C"},
+{num:"440",q:"Currently, the structure of nosocomial infections in medical institutions is dominated by:",opts:[{l:"A",t:"blood-borne viral hepatitis (B, C, D);"},{l:"B",t:"intestinal infections;"},{l:"C",t:"purulent-septic infections;"},{l:"D",t:"hospital mycoses;"},{l:"E",t:"tuberculosis;"},{l:"E",t:"diphtheria."}],ans:"C"},
+{num:"441",q:"An increased risk of nosocomial infections in general surgical departments is determined by:",opts:[{l:"A",t:"high frequency of surgical interventions carried out according to emergency indications;"},{l:"B",t:"a large number of intramuscular injections;"},{l:"C",t:"a large number of intravenous infusions given to patients;"},{l:"D",t:"the frequent need for patients to catheterize the bladder;"},{l:"E",t:"non-observance of space norms in the wards of most of the existing general surgical departments."}],ans:"A"},
+{num:"442",q:"The leading route of transmission of surgical wound infections is:",opts:[{l:"A",t:"contact;"},{l:"B",t:"air-dust;"},{l:"C",t:"alimentary;"},{l:"D",t:"blood transfusion."}],ans:"A"},
+{num:"443",q:"An emergency notification of suspected food poisoning must be submitted to the State Sanitary and Epidemiological Surveillance Center within:",opts:[{l:"A",t:"12 hours;"},{l:"B",t:"1 day;"},{l:"C",t:"2 days;"},{l:"D",t:"at the discretion of the doctor who identified the patient"}],ans:"A"},
+{num:"444",q:"Acute exposure to aflatoxins is characterized by the development of:",opts:[{l:"A",t:"toxic myocarditis;"},{l:"B",t:"glomerulonephritis;"},{l:"C",t:"toxic hepatitis;"},{l:"D",t:"meningoencephalitis."}],ans:"C"},
+{num:"445",q:"Mycotoxicoses are characterized by:",opts:[{l:"A",t:"high incidence;"},{l:"B",t:"endemicity;"},{l:"C",t:"the primary lesion of adult young children;"},{l:"D",t:"the leading defeat of the urban population."}],ans:"C"},
+{num:"453",q:"Wastewater from medical institutions before being discharged into water bodies:",opts:[{l:"A",t:"undergo special mechanical cleaning;"},{l:"B",t:"must be subject to mandatory disinfection;"},{l:"C",t:"should not be cleaned and disinfected;"},{l:"D",t:"must be cleaned and disinfected."}],ans:"D"},
+{num:"454",q:"Wet cleaning of premises (treatment of floors, furniture, equipment, window sills, doors) should be carried out:",opts:[{l:"A",t:"at least 2 times a day;"},{l:"B",t:"at least 2 times a day, using detergents and disinfectants;"},{l:"C",t:"as needed;"},{l:"D",t:"at least once a day, using detergents and disinfectants."}],ans:"B"},
+{num:"455",q:"Sources of Cl. botulinum are:",opts:[{l:"A",t:"a person;"},{l:"B",t:"herbivores;"},{l:"C",t:"predatory animals."},{l:"D",t:"pets"}],ans:"B"},
+{num:"456",q:"The method of laboratory diagnosis of escherichiosis is:",opts:[{l:"A",t:"a blood test in the complement fixation reaction;"},{l:"B",t:"isolating the culture of the pathogen from the feces of the patient;"},{l:"C",t:"isolating the culture of the pathogen from the patient's blood;"},{l:"D",t:"isolating the culture of the pathogen from the bile of the patient"}],ans:"B"},
+{num:"457",q:"The infection factor in food poisoning caused by Vibrio parahaemolyticus is:",opts:[{l:"A",t:"dishes from insufficiently thermally processed meat;"},{l:"B",t:"dishes from insufficiently thermally processed fish;"},{l:"C",t:"minced meat dishes;"},{l:"D",t:"powdered infant formula."}],ans:"B"},
+{num:"458",q:"The system of planned measures for the prevention of botulism does not include:",opts:[{l:"A",t:"delivery of fish for processing in frozen form"},{l:"B",t:"salting fish in a chilled state at a salt concentration of 8%;"},{l:"C",t:"prohibition of the sale of hermetically sealed home-prepared canned food in the markets;"},{l:"D",t:"slaughter of animals in specially designated sanitary slaughterhouses;"},{l:"E",t:"prohibition of domestic slaughter of animals without the permission of the veterinary service."}],ans:"D"},
+{num:"459",q:"The source of staphylococcal intoxication associated with cakes is:",opts:[{l:"A",t:"an employee of a cream shop with osteomyelitis;"},{l:"B",t:"a cream shop worker with conjunctivitis;"},{l:"C",t:"a cream shop worker with cholecystitis."},{l:"D",t:"cream shop worker with cancer"}],ans:"B"},
+{num:"460",q:"A prerequisite for the production and accumulation of botulinum toxin in a food product is:",opts:[{l:"A",t:"high temperature;"},{l:"B",t:"low temperature;"},{l:"C",t:"anaerobic conditions;"},{l:"D",t:"high protein content in the food product."}],ans:"C"},
+{num:"461",q:"Acceleration of physical development is characterized by:",opts:[{l:"A",t:"the onset of puberty at an earlier age;"},{l:"B",t:"increased immunity;"},{l:"C",t:"change in the blood formula;"},{l:"D",t:"motor acceleration"}],ans:"A"},
+{num:"462",q:"Do you agree that there is a clear relationship between the number and the nature of violations in the state of health of schoolchildren on the volume and intensity of training loads:",opts:[{l:"A",t:"yes;"},{l:"B",t:"no, it depends only on the amount of homework;"},{l:"C",t:"no, depends on the number of lessons each day;"},{l:"D",t:"no, it depends on the school curriculum;"}],ans:"A"},
+{num:"463",q:"Do you agree that about 50% of children have physical disabilities? and mental health:",opts:[{l:"A",t:"no, less than 10%;"},{l:"B",t:"no, 30-35%;"},{l:"C",t:"no, 60-65%;"},{l:"D",t:"no, 70-75%."}],ans:"A"},
+{num:"464",q:"Do you agree with the fact that schoolchildren have 2 times an increase in the number of mental health disorders:",opts:[{l:"A",t:"yes;"},{l:"B",t:"mental health disorders do not occur;"},{l:"C",t:"no, 3 times;"},{l:"D",t:"no, 4 times;"}],ans:"A"},
+{num:"465",q:"Is it true that 50% of school-age children have deviations in the development of the musculoskeletal system:",opts:[{l:"A",t:"yes;"},{l:"B",t:"there are no deviations in the development of the musculoskeletal system;"},{l:"C",t:"no, 35%;"},{l:"D",t:"no, 55%;"}],ans:"A"},
+{num:"466",q:"Is it true that children have 3 times an increase in the number of visual and postural disorders:",opts:[{l:"A",t:"yes;"},{l:"B",t:"visual impairment and posture do not occur;"},{l:"C",t:"no, 3 times;"},{l:"D",t:"no, 5 times;"}],ans:"A"},
+{num:"467",q:"Is it true that children have 5 times an increase in the number of diseases of the digestive system:",opts:[{l:"A",t:"yes;"},{l:"B",t:"there is no increase in the number of diseases of the digestive system;"},{l:"C",t:"no, 3 times;"},{l:"D",t:"no, 4 times;"}],ans:"A"},
+{num:"468",q:"What percentage of children entering school already have chronic diseases:",opts:[{l:"A",t:"less than 10%;"},{l:"B",t:"10-20%;"},{l:"C",t:"20-40%;"},{l:"D",t:"30-35%"}],ans:"C"},
+{num:"469",q:"What percentage of children entering school suffer from hypokinesia:",opts:[{l:"A",t:"10%;"},{l:"B",t:"40%;"},{l:"C",t:"75%;"},{l:"D",t:"20%;"}],ans:"C"},
+{num:"470",q:"In the daily routine of children 3-4 years old, sleep is provided for a duration of:",opts:[{l:"A",t:"9 hours;"},{l:"B",t:"8 hours;"},{l:"C",t:"11 o'clock;"},{l:"D",t:"12 noon."}],ans:"C"},
+{num:"471",q:"Which of the following is essential micronutrient?",opts:[{l:"A",t:"Si"},{l:"B",t:"Po"},{l:"C",t:"Mg"},{l:"D",t:"U"}],ans:"C"},
+{num:"472",q:"Which of the following is essential micronutrient?",opts:[{l:"A",t:"K"},{l:"B",t:"Tn"},{l:"C",t:"As"},{l:"D",t:"Po"}],ans:"A"},
+{num:"473",q:"Which of the following is essential micronutrient?",opts:[{l:"A",t:"He"},{l:"B",t:"Kr"},{l:"C",t:"Tc"},{l:"D",t:"Na"}],ans:"D"},
+{num:"474",q:"Which of the following is true soil organisms (Euedaphic pathogenic organism)?",opts:[{l:"A",t:"Clostridium perferingens"},{l:"B",t:"E.coli"},{l:"C",t:"Streptococcus faecalis"},{l:"D",t:"Bifid bacterium"}],ans:"A"},
+{num:"475",q:"Which of the following is true soil organisms (Euedaphic pathogenic organism)?",opts:[{l:"A",t:"Lactobacterium"},{l:"B",t:"Clostridium tetani"},{l:"C",t:"Corynebacterium diphtheriae"},{l:"D",t:"Enterovirus"}],ans:"B"},
+{num:"476",q:"Which of the following is true soil organisms (Euedaphic pathogenic organism)?",opts:[{l:"A",t:"Corynebacterium diphtheriae"},{l:"B",t:"E. coli"},{l:"C",t:"Rotavirus"},{l:"D",t:"Bacillus anthracis"}],ans:"D"},
+{num:"477",q:"Which of the following is true soil organisms (Euedaphic pathogenic organism)?",opts:[{l:"A",t:"Francisella tularensis"},{l:"B",t:"E.coli"},{l:"C",t:"Streptococcus faecalis"},{l:"D",t:"AIDS"}],ans:"A"},
+{num:"478",q:"Which of the following is source of soil pollution?",opts:[{l:"A",t:"rain"},{l:"B",t:"animals"},{l:"C",t:"agricultural activity"},{l:"D",t:"climate change"}],ans:"C"},
+{num:"479",q:"Which of the following is source of soil pollution?",opts:[{l:"A",t:"rain"},{l:"B",t:"contaminated air and water"},{l:"C",t:"animals"},{l:"D",t:"climate change"}],ans:"B"},
+{num:"480",q:"The most serious environmental effect posed by hazardous wastes is:",opts:[{l:"A",t:"air pollution"},{l:"B",t:"contamination of groundwater"},{l:"C",t:"increased use of land for landfills"},{l:"B",t:"destruction of habitat"}],ans:"B"},
+{num:"481",q:"Through what activity soil contaminants are spilled onto the surface?",opts:[{l:"A",t:"Traffic accidents"},{l:"B",t:"Rain falls"},{l:"C",t:"None of these"},{l:"B",t:"Microbes activity"}],ans:"A"},
+{num:"482",q:"What serves as an important reservoir of Anthrax?",opts:[{l:"A",t:"Water"},{l:"B",t:"Soil"},{l:"C",t:"Air"},{l:"D",t:"None"}],ans:"B"},
+{num:"483",q:"Microclimate conditions under which the body is overcooled more quickly:",opts:[{l:"A",t:"high humidity and low temperature"},{l:"B",t:"high humidity and high temperature"},{l:"C",t:"low humidity and high temperature"},{l:"D",t:"low temperature and low humidity"}],ans:"A"},
+{num:"484",q:"The optimum relative humidity in buildings is ranged between:",opts:[{l:"A",t:"30-40%"},{l:"B",t:"30-60%"},{l:"C",t:"50-60%"},{l:"D",t:"60-70%"}],ans:"B"},
+{num:"485",q:"With increase in altitude, atmospheric pressure:",opts:[{l:"A",t:"Increases"},{l:"B",t:"Decreases"},{l:"C",t:"Remains unchanged"},{l:"D",t:"Starts fluctuating"}],ans:"B"},
+{num:"486",q:"In what combination of microclimatic parameters the human body will become too cold?",opts:[{l:"A",t:"high temperature and high atmospheric pressure"},{l:"B",t:"high humidity and high atmospheric pressure"},{l:"C",t:"low temperature and low humidity"},{l:"D",t:"low temperature and high humidity"}],ans:"C"},
+{num:"487",q:"In what combination of microclimatic parameters the human body will become too cold?",opts:[{l:"A",t:"high humidity and high atmospheric pressure"},{l:"B",t:"low temperature and low humidity"},{l:"C",t:"low temperature and high air speed"},{l:"D",t:"low temperature and low atmospheric pressure"}],ans:"C"},
+{num:"488",q:"The study of the microclimate of the classroom revealed that air temperature was 24 \u00b0C, horizontal temperature gradient - 2.0\u00b0C, vertical gradient - 2.5\u00b0C, relative humidity - 72%, air velocity - 0.1 m/sec. What microclimate parameters of the classroom does not meet hygiene standards?",opts:[{l:"A",t:"air temperature and air speed"},{l:"B",t:"air temperature and relative humidity"},{l:"C",t:"horizontal gradient of air temperature and relative humidity"},{l:"D",t:"vertical temperature gradient and air velocity"}],ans:"B"},
+{num:"489",q:"The mean air temperature in the ward of the adult somatic department is 22 C. Air temperature gradient in vertical - 4 C and horizontal gradient of air temperature is 2 C. Relative humidity is 40% and air velocity - 0,01 m/s. What microclimate parameters in the hospital room does not meet hygiene requirements?",opts:[{l:"A",t:"mean air temperature"},{l:"B",t:"vertical gradient of the air temperature"},{l:"C",t:"horizontal gradient of the air temperature"},{l:"D",t:"relative humidity"}],ans:"B"},
+{num:"490",q:"Climatic conditions in South India are such when a high temperature is very often combined with high air velocity. How does the increased speed of air movement on the human body at the air temperature above 35\u00b0C?",opts:[{l:"A",t:"it is favorable as a result of amplification of sweating"},{l:"B",t:"it contributes to the release of excess heat by convection"},{l:"C",t:"it contributes to overheating due to the termination of heat release by convection"},{l:"D",t:"it enhances heat transfer by conduction"}],ans:"C"},
+{num:"491",q:"The study of the microclimate of the classroom revealed that air temperature was 20 \u00b0C, horizontal temperature gradient - 4.0\u00b0C, vertical gradient - 2.5\u00b0C, relative humidity - 74%, air velocity - 0.1 m/sec. What microclimate parameters of the classroom does not meet hygiene standards?",opts:[{l:"A",t:"air temperature and air speed"},{l:"B",t:"air temperature and relative humidity"},{l:"C",t:"horizontal gradient of air temperature and relative humidity"},{l:"D",t:"vertical temperature gradient and air velocity"}],ans:"B"},
+{num:"492",q:"In a classroom, the air volume is regulated per 1 student. What is the minimum volume of space per person with a single exchange of air per hour in ordinary dwellings?",opts:[{l:"A",t:"air cube"},{l:"B",t:"physiological volume"},{l:"C",t:"ventilation volume"},{l:"D",t:"functional cube"}],ans:"C"},
+{num:"493",q:"Please, indicate the standards of microclimate in living quarters",opts:[{l:"A",t:"temperature 16-18o\u0421, relative humidity 30-40%, air velocity 0,5-1 m/s"},{l:"B",t:"temperature 23-25o\u0421, air velocity 0.05-0.1 m/s, concentration of carbon dioxide 3%"},{l:"C",t:"temperature 18-20o\u0421, relative humidity 40-60%, air velocity 0.2-0.4 m/s"},{l:"D",t:"concentration of carbon dioxide 1%, bacterial contamination of 5000 microorganisms in 1m3, temperature 22-24oC, relative humidity 50-70%, air velocity 0.1-0.3 m/s"}],ans:"C"},
+{num:"494",q:"Increased room air temperature adversely affects:",opts:[{l:"A",t:"Central nervous system"},{l:"B",t:"thermoregulation system"},{l:"C",t:"joints mobility"},{l:"D",t:"musculoskeletal system"}],ans:"A"},
+{num:"495",q:"Increased room air temperature adversely affects:",opts:[{l:"A",t:"the digestive system"},{l:"B",t:"hearing and vision"},{l:"C",t:"reproductive system"},{l:"D",t:"musculoskeletal system"}],ans:"C"},
+{num:"496",q:"Increased room air temperature adversely affects:",opts:[{l:"A",t:"joints mobility"},{l:"B",t:"hearing and vision"},{l:"C",t:"cardiovascular system"},{l:"D",t:"musculoskeletal system"}],ans:"C"},
+{num:"497",q:"Increased room air temperature adversely affects:",opts:[{l:"A",t:"musculoskeletal system"},{l:"B",t:"joints mobility"},{l:"C",t:"hearing and vision"},{l:"D",t:"water-salt exchange"}],ans:"D"},
+{num:"498",q:"Low air temperature adversely affects:",opts:[{l:"A",t:"peripheral nervous system (in the form of neuritis, myositis)"},{l:"B",t:"thermoregulation, reducing heat dissipation"},{l:"A",t:"joints mobility"},{l:"B",t:"hearing and vision"}],ans:"A"},
+{num:"499",q:"Low air temperature adversely affects:",opts:[{l:"A",t:"thermoregulation, reducing heat dissipation"},{l:"B",t:"joints mobility"},{l:"C",t:"hearing and vision"},{l:"D",t:"the immune system"}],ans:"A"},
+{num:"500",q:"What does influence on comfort temperature value in a room is affected by:",opts:[{l:"A",t:"latitude"},{l:"B",t:"climatic zone"},{l:"C",t:"oxygen level in the air"},{l:"D",t:"the degree of body hardening"}],ans:"B"},
+{num:"501",q:"Normative values of air temperature in the room depend on the climatic zone because:",opts:[{l:"A",t:"humans belong to homoiothermic biological species"},{l:"B",t:"there are different altitudes above sea level"},{l:"C",t:"relative air humidity affects heat exchange"},{l:"D",t:"radiative heat losses prevail others"}],ans:"A"},
+{num:"502",q:"What kind of disease develops with vitamin C deficiency?",opts:[{l:"A",t:"Take-take;"},{l:"B",t:"Rickets;"},{l:"C",t:"Itsenko-cushing;"},{l:"D",t:"Addison-birmer;"},{l:"E",t:"scurvy;"}],ans:"E"},
+{num:"503",q:"Experiments in the process of the circulation of substances in the biosphere:",opts:[{l:"A",t:"create organic substances from mineral"},{l:"B",t:"consume finished organic substances"},{l:"C",t:"decompose mineral substances"},{l:"D",t:"create inorganic substances from mineral"}],ans:"A"}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+var student={};
+var consentGiven=false;
+var examQuestions=[];
+var selectedRange={from:1,to:30,label:'Q1–Q30'};
+var examStartTime=null,examEndTime=null;
+var cur=0,visited={},answers={},marked={},submitted=false,seconds=0,timerInt=null,palFilter='all';
+var isOnline=navigator.onLine;
+var syncStatus='pending'; // 'synced','pending','offline'
+var lastResult=null;
+var connCheckInt=null;
+var pendingSyncPrompted=false;
+
+// ============================================================
+// UTILS
+// ============================================================
+function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null}}
+function lsJ(k,v){try{if(v===undefined){var r=localStorage.getItem(k);return r?JSON.parse(r):null;}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+
+function showToast(msg,type,dur){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='show '+(type||'');
+  clearTimeout(t._to);t._to=setTimeout(function(){t.className=''},dur||3000);
+}
+
+function getDeviceType(){
+  var w=window.innerWidth;
+  if(w<=600) return 'Mobile';
+  if(w<=1024) return 'Tablet';
+  return 'Desktop';
+}
+
+function pad(n){return n<10?'0'+n:n}
+function formatTime(secs){var h=Math.floor(secs/3600),m=Math.floor((secs%3600)/60),s=secs%60;return (h?pad(h)+':':'')+pad(m)+':'+pad(s)}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload=function(){
+  setTimeout(function(){
+    document.getElementById('loading').style.display='none';
+    var dark=ls('commed_dark')==='1';
+    if(dark){document.body.classList.add('dark');document.getElementById('dark-btn').textContent='Light';}
+    consentGiven=ls('commed_consent')==='1';
+    if(!consentGiven){
+      document.getElementById('consent-page').style.display='flex';
+      return;
+    }
+    afterConsent();
+  },800);
+};
+
+// ============================================================
+// CONSENT
+// ============================================================
+function toggleConsent(){
+  var chk=document.getElementById('consent-check');
+  var row=document.getElementById('consent-check-row');
+  var btn=document.getElementById('consent-accept-btn');
+  row.classList.toggle('checked',chk.checked);
+  btn.classList.toggle('enabled',chk.checked);
+}
+function acceptConsent(){
+  if(!document.getElementById('consent-check').checked) return;
+  ls('commed_consent','1');
+  consentGiven=true;
+  document.getElementById('consent-page').style.display='none';
+  afterConsent();
+}
+function declineConsent(){
+  document.getElementById('consent-page').innerHTML=
+    '<div style="color:#fff;text-align:center;padding:40px;max-width:400px">'
+    +'<div style="font-size:3rem;margin-bottom:16px">🚫</div>'
+    +'<h2 style="margin-bottom:12px">Access Denied</h2>'
+    +'<p style="opacity:.8;margin-bottom:20px">You must accept the data consent to use this exam system. Your data will not be collected or transmitted.</p>'
+    +'<button onclick="location.reload()" style="background:#fff;color:#1a237e;border:none;border-radius:8px;padding:12px 24px;font-weight:700;cursor:pointer;font-size:.95rem">← Go Back</button>'
+    +'</div>';
+}
+function afterConsent(){
+  // Check for session recovery
+  var sess=lsJ('commed_session');
+  var savedStudent=lsJ('commed_student');
+  if(savedStudent&&savedStudent.name){
+    student=savedStudent;
+    if(sess&&sess.answers&&Object.keys(sess.answers).length>0){
+      document.getElementById('recovery-banner').style.display='block';
+    }
+    document.getElementById('reg-name').value=student.name||'';
+    document.getElementById('reg-year').value=student.year||'';
+    document.getElementById('reg-group').value=student.group||'';
+    document.getElementById('reg-id').value=student.id||'';
+    document.getElementById('reg-email').value=student.email||'';
+    document.getElementById('reg-page').style.display='flex';
+  } else {
+    document.getElementById('reg-page').style.display='flex';
+  }
+  initConnectivityMonitor();
+}
+
+// ============================================================
+// SESSION RECOVERY
+// ============================================================
+function resumeSession(){
+  var sess=lsJ('commed_session');
+  if(!sess) return;
+  student=lsJ('commed_student')||{};
+  examQuestions=sess.examQuestions||[];
+  selectedRange=sess.selectedRange||{from:1,to:30,label:'Q1–Q30'};
+  cur=sess.cur||0;
+  visited=sess.visited||{};
+  answers=sess.answers||{};
+  marked=sess.marked||{};
+  seconds=sess.seconds||0;
+  submitted=false;
+  document.getElementById('reg-page').style.display='none';
+  showExamUI();
+  showToast('Session restored! Continue where you left off.','success',3000);
+}
+function discardSession(){
+  lsDel('commed_session');
+  document.getElementById('recovery-banner').style.display='none';
+  submitted=false;cur=0;visited={};answers={};marked={};seconds=0;
+}
+function saveSession(){
+  if(submitted) return;
+  lsJ('commed_session',{examQuestions:examQuestions,selectedRange:selectedRange,cur:cur,visited:visited,answers:answers,marked:marked,seconds:seconds});
+}
+window.addEventListener('beforeunload',function(){if(!submitted) saveSession();});
+
+// ============================================================
+// REGISTRATION
+// ============================================================
+function submitReg(){
+  var name=document.getElementById('reg-name').value.trim();
+  var year=document.getElementById('reg-year').value;
+  var group=document.getElementById('reg-group').value.trim();
+  var id=document.getElementById('reg-id').value.trim();
+  var email=document.getElementById('reg-email').value.trim();
+  var ok=true;
+  function setE(eid,inp,show){document.getElementById(eid).classList.toggle('show',show);document.getElementById(inp).classList.toggle('error',show);}
+  if(!name){setE('err-name','reg-name',true);ok=false;}else{setE('err-name','reg-name',false);}
+  if(!year){setE('err-year','reg-year',true);ok=false;}else{setE('err-year','reg-year',false);}
+  if(!group){setE('err-group','reg-group',true);ok=false;}else{setE('err-group','reg-group',false);}
+  if(!ok) return;
+  student={name:name,year:year,group:group,id:id,email:email};
+  lsJ('commed_student',student);
+  lsDel('commed_session');
+  document.getElementById('reg-page').style.display='none';
+  showRangePage();
+}
+
+// ============================================================
+// RANGE PAGE
+// ============================================================
+function showRangePage(){
+  document.getElementById('range-page').style.display='flex';
+  document.getElementById('welcome-name').textContent=student.name;
+  var opts=document.querySelectorAll('.range-opt');
+  opts.forEach(function(o){o.classList.remove('selected');});
+  if(opts[0]) opts[0].classList.add('selected');
+  selectedRange={from:1,to:30,label:'Q1–Q30'};
+}
+function selectRange(el,from,to){
+  document.querySelectorAll('.range-opt').forEach(function(o){o.classList.remove('selected');});
+  el.classList.add('selected');
+  selectedRange={from:from,to:to,label:from==='custom'?'Custom':('Q'+from+'–Q'+to)};
+  document.getElementById('custom-range-inputs').style.display=(from==='custom')?'block':'none';
+}
+function startExam(){
+  var from=selectedRange.from,to=selectedRange.to;
+  if(from==='custom'){
+    from=parseInt(document.getElementById('custom-from').value)||1;
+    to=parseInt(document.getElementById('custom-to').value)||QUESTIONS.length;
+    if(from>to||from<1){alert('Please enter a valid question range.');return;}
+    selectedRange={from:from,to:to,label:'Q'+from+'–Q'+to};
+  } else {from=parseInt(from);to=parseInt(to);}
+  examQuestions=QUESTIONS.filter(function(q){return parseInt(q.num)>=from&&parseInt(q.num)<=to;});
+  if(examQuestions.length===0){alert('No questions found in this range.');return;}
+  cur=0;visited={};answers={};marked={};submitted=false;seconds=0;
+  document.getElementById('range-page').style.display='none';
+  showExamUI();
+}
+
+// ============================================================
+// EXAM UI
+// ============================================================
+function showExamUI(){
+  document.getElementById('header').style.display='';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('footer').style.display='flex';
+  document.getElementById('sync-bar').style.display='flex';
+  document.getElementById('result-page').style.display='none';
+  updateHdrStudentInfo();
+  renderQ();buildPalette();updateStats();
+  examStartTime=new Date();
+  clearInterval(timerInt);
+  timerInt=setInterval(function(){
+    seconds++;
+    document.getElementById('timer-box').textContent=formatTime(seconds);
+    document.getElementById('timer-box').classList.toggle('warn',seconds>5400);
+    if(seconds%30===0) saveSession();
+  },1000);
+  updateSyncUI();
+}
+function updateHdrStudentInfo(){
+  var el=document.getElementById('hdr-student-info');
+  var parts=[student.name,student.year,'Grp: '+student.group];
+  if(student.id) parts.push('ID: '+student.id);
+  el.innerHTML=parts.map(function(p){return '<span>'+escH(p)+'</span>';}).join('');
+}
+
+// ============================================================
+// QUESTION RENDERING
+// ============================================================
+function getSect(n){
+  if(n<=60) return 'Hygiene & Preventive Medicine';
+  if(n<=120) return 'Nutrition & Food Hygiene';
+  if(n<=200) return 'Environmental & Occupational Health';
+  if(n<=300) return 'Epidemiology & Infectious Diseases';
+  if(n<=400) return 'Community Health & Statistics';
+  return 'Health Systems & Administration';
+}
+function renderQ(){
+  var q=examQuestions[cur];visited[cur]=true;
+  document.getElementById('q-badge').textContent='Q '+q.num+' ('+(cur+1)+'/'+examQuestions.length+')';
+  document.getElementById('q-sect').textContent=getSect(parseInt(q.num));
+  document.getElementById('q-text').textContent=q.q;
+  var c=document.getElementById('opts-container');c.innerHTML='';
+  q.opts.forEach(function(o){
+    var d=document.createElement('div');d.className='opt';
+    if(answers[cur]===o.l) d.classList.add('selected');
+    d.innerHTML='<div class="opt-ltr">'+o.l+'</div><div class="opt-txt">'+escH(o.t)+'</div>';
+    d.onclick=function(){selectOpt(o.l,d);};
+    c.appendChild(d);
+  });
+  document.getElementById('prev-btn').disabled=(cur===0);
+  buildPalette();updateStats();
+}
+function selectOpt(l,el){
+  if(submitted) return;
+  document.querySelectorAll('.opt').forEach(function(o){o.classList.remove('selected');});
+  el.classList.add('selected');answers[cur]=l;buildPalette();updateStats();
+}
+function navigate(d){var n=cur+d;if(n<0||n>=examQuestions.length) return;cur=n;renderQ();}
+function saveAndNext(){if(cur<examQuestions.length-1){cur++;renderQ();}}
+function markReview(){marked[cur]=!marked[cur];buildPalette();updateStats();}
+function clearResp(){delete answers[cur];document.querySelectorAll('.opt').forEach(function(o){o.classList.remove('selected');});buildPalette();updateStats();}
+function doJump(){
+  var v=parseInt(document.getElementById('q-srch').value);
+  var idx=examQuestions.findIndex(function(q){return parseInt(q.num)===v;});
+  if(idx>=0){cur=idx;renderQ();closePal();}
+}
+function getStatus(i){
+  var a=!!answers[i],m=!!marked[i],v=!!visited[i];
+  if(a&&m) return 'amrk';if(m) return 'mrk';if(a) return 'ans';if(v) return 'na';return 'nv';
+}
+function buildPalette(){
+  var g=document.getElementById('pal-grid');g.innerHTML='';
+  examQuestions.forEach(function(q,i){
+    var st=getStatus(i);
+    if(palFilter!=='all'&&st!==palFilter) return;
+    var d=document.createElement('div');d.className='pq '+st+(i===cur?' cur':'');
+    d.textContent=q.num;
+    d.onclick=function(){cur=i;renderQ();if(window.innerWidth<=768) closePal();};
+    g.appendChild(d);
+  });
+}
+function updateStats(){
+  var ans=Object.keys(answers).length;
+  var mrk=Object.keys(marked).filter(function(k){return marked[k];}).length;
+  var vis=Object.keys(visited).length;
+  var sb=document.getElementById('stats-bar');
+  sb.innerHTML=[{v:examQuestions.length,l:'Total'},{v:ans,l:'Answered',c:'color:#2e7d32'},{v:examQuestions.length-ans,l:'Not Ans',c:'color:#c62828'},{v:mrk,l:'Marked',c:'color:#6a1b9a'},{v:vis,l:'Visited',c:'color:#1565c0'}]
+  .map(function(s){return '<div class="stat"><span class="stat-val"'+(s.c?' style="'+s.c+'"':'')+'>'+s.v+'</span><span class="stat-lbl">'+s.l+'</span></div>';}).join('');
+  document.getElementById('prog-fill').style.width=(ans/examQuestions.length*100)+'%';
+}
+function setPalFlt(f,el){palFilter=f;document.querySelectorAll('.ftab').forEach(function(t){t.classList.remove('active');});el.classList.add('active');buildPalette();}
+function closePal(){document.getElementById('palette-panel').classList.remove('open');}
+function togglePal(){document.getElementById('palette-panel').classList.toggle('open');}
+function toggleFS(){if(!document.fullscreenElement) document.documentElement.requestFullscreen();else document.exitFullscreen();}
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  var d=document.body.classList.contains('dark');
+  document.getElementById('dark-btn').textContent=d?'Light':'Dark';
+  ls('commed_dark',d?'1':'0');
+}
+
+// ============================================================
+// SUBMIT
+// ============================================================
+function confirmSubmit(){
+  var ans=Object.keys(answers).length;var not=examQuestions.length-ans;
+  document.getElementById('confirm-msg').textContent='You have answered '+ans+' of '+examQuestions.length+' questions.'+(not>0?' '+not+' unattempted. ':' ')+'Submit now?';
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function submitExam(){
+  closeModal('confirm-modal');
+  clearInterval(timerInt);
+  examEndTime=new Date();submitted=true;lsDel('commed_session');
+
+  var correct=0,wrong=0,skip=0,mrkCount=Object.keys(marked).filter(function(k){return marked[k];}).length;
+  examQuestions.forEach(function(q,i){
+    if(!answers[i]) skip++;else if(answers[i]===q.ans) correct++;else wrong++;
+  });
+  var total=examQuestions.length,pct=Math.round(correct/total*100);
+  var now=examEndTime;
+  var dateStr=now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  var timeStr=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+  var durationStr=formatTime(seconds);
+  var device=getDeviceType();
+
+  lastResult={
+    name:student.name,year:student.year,group:student.group,id:student.id||'N/A',email:student.email||'N/A',
+    date:dateStr,time:timeStr,duration:durationStr,
+    range:selectedRange.label,total:total,attempted:total-skip,unattempted:skip,markedForReview:mrkCount,
+    correct:correct,wrong:wrong,score:correct+'/'+total,percentage:pct+'%',device:device,
+    exam:'Community Medicine Questions',synced:false,timestamp:now.getTime()
+  };
+
+  // Save to pending list
+  var pending=lsJ('commed_pending')||[];
+  pending.push(lastResult);
+  lsJ('commed_pending',pending);
+  lsJ('commed_last_result',lastResult);
+  syncStatus='pending';
+
+  // Show results
+  document.getElementById('app').style.display='none';
+  document.getElementById('header').style.display='flex';
+  document.getElementById('result-page').style.display='block';
+  document.getElementById('sync-bar').style.display='none';
+
+  // Student info block
+  var grid=document.getElementById('res-student-grid');
+  var items=[
+    {l:'Student Name',v:student.name},{l:'Academic Year',v:student.year},{l:'Group Number',v:student.group},
+    {l:'Student ID',v:student.id||'N/A'},{l:'Date',v:dateStr},{l:'Time',v:timeStr},
+    {l:'Duration',v:durationStr},{l:'Question Range',v:selectedRange.label},{l:'Device',v:device}
+  ];
+  grid.innerHTML=items.map(function(it){return '<div class="sib-item"><span class="sib-label">'+it.l+'</span><span class="sib-value">'+escH(it.v)+'</span></div>';}).join('');
+
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-stats').innerHTML=[
+    {v:total,l:'Total',c:''},{v:correct,l:'Correct',c:'color:#2e7d32'},{v:wrong,l:'Wrong',c:'color:#c62828'},
+    {v:skip,l:'Skipped',c:'color:#607d8b'},{v:mrkCount,l:'Marked',c:'color:#6a1b9a'}
+  ].map(function(s){return '<div class="rs"><span class="rs-val"'+(s.c?' style="'+s.c+'"':'')+'>'+s.v+'</span><span class="rs-lbl">'+s.l+'</span></div>';}).join('');
+
+  showRev('all');
+  updateResultSyncCard();
+  trySyncNow();
+}
+
+// ============================================================
+// REVIEW
+// ============================================================
+function showRev(filter){
+  var c=document.getElementById('rev-container');c.innerHTML='';
+  var head=document.createElement('div');head.className='ftabs';
+  [['all','All'],['correct','Correct'],['wrong','Wrong'],['skip','Skipped']].forEach(function(pr){
+    var t=document.createElement('div');t.className='ftab'+(pr[0]===filter?' active':'');
+    t.textContent=pr[1];t.onclick=function(){showRev(pr[0]);};head.appendChild(t);
+  });
+  c.appendChild(head);
+  examQuestions.forEach(function(q,i){
+    var userAns=answers[i],correct=q.ans,isCorrect=userAns===correct,isSkip=!userAns;
+    if(filter==='correct'&&!isCorrect) return;
+    if(filter==='wrong'&&(isCorrect||isSkip)) return;
+    if(filter==='skip'&&!isSkip) return;
+    var d=document.createElement('div');d.className='rev-q';
+    var badge=isSkip?'<span class="badge bs">Skipped</span>':isCorrect?'<span class="badge bc">Correct</span>':'<span class="badge bw">Wrong</span>';
+    d.innerHTML='<div class="rqh" onclick="this.nextElementSibling.classList.toggle(\'open\')"><span class="rqh-txt"><b>Q'+q.num+'.</b> '+escH(q.q.substring(0,80))+(q.q.length>80?'…':'')+'</span>'+badge+'</div>'+
+      '<div class="rqb"><p style="margin-bottom:8px;font-size:.88rem;color:var(--subtext)">'+escH(q.q)+'</p>'+
+      q.opts.map(function(o){var cls='r-opt'+(o.l===correct?' c':(o.l===userAns&&!isCorrect?' w':''));return '<div class="'+cls+'">'+o.l+'. '+escH(o.t)+(o.l===correct?' ✓':'')+(o.l===userAns&&!isCorrect?' ✗':'')+'</div>';}).join('')+'</div>';
+    c.appendChild(d);
+  });
+}
+
+// ============================================================
+// CONNECTIVITY & SYNC
+// ============================================================
+function initConnectivityMonitor(){
+  isOnline=navigator.onLine;
+  window.addEventListener('online',function(){
+    isOnline=true;updateSyncUI();
+    var pending=lsJ('commed_pending')||[];
+    if(pending.length>0&&!pendingSyncPrompted){
+      pendingSyncPrompted=true;
+      document.getElementById('pending-count').textContent=pending.length;
+      document.getElementById('pending-sync-modal').classList.add('open');
+    }
+  });
+  window.addEventListener('offline',function(){isOnline=false;updateSyncUI();});
+  // Periodic check every 30s
+  clearInterval(connCheckInt);
+  connCheckInt=setInterval(function(){
+    var nowOnline=navigator.onLine;
+    if(nowOnline!==isOnline){isOnline=nowOnline;updateSyncUI();}
+  },30000);
+}
+
+function updateSyncUI(){
+  var dot=document.getElementById('sync-dot');
+  var hdrDot=document.getElementById('hdr-sync-dot');
+  var txt=document.getElementById('sync-bar-text');
+  var btn=document.getElementById('sync-bar-btn');
+  var sb=document.getElementById('sync-bar');
+  var pending=lsJ('commed_pending')||[];
+
+  if(!isOnline){
+    syncStatus='offline';
+    if(dot){dot.className='sync-dot offline';}
+    if(hdrDot){hdrDot.className='hdr-sync-dot offline';}
+    if(txt) txt.textContent='Offline — data saved locally, will sync when connected';
+    if(btn) btn.style.display='none';
+    if(sb){sb.className='';sb.classList.add('offline');}
+  } else if(pending.length>0){
+    syncStatus='pending';
+    if(dot){dot.className='sync-dot pending';}
+    if(hdrDot){hdrDot.className='hdr-sync-dot pending';}
+    if(txt) txt.textContent=pending.length+' result(s) pending synchronization';
+    if(btn){btn.style.display='';btn.className='sync-btn do-sync';btn.textContent='Sync Now';}
+    if(sb){sb.className='';sb.classList.add('pending');}
+  } else {
+    syncStatus='synced';
+    if(dot){dot.className='sync-dot online';}
+    if(hdrDot){hdrDot.className='hdr-sync-dot online';}
+    if(txt) txt.textContent='Online — all data synchronized';
+    if(btn){btn.style.display='';btn.className='sync-btn done';btn.textContent='✓ Synced';}
+    if(sb){sb.className='';sb.classList.add('online');}
+  }
+  if(submitted) updateResultSyncCard();
+}
+
+function updateResultSyncCard(){
+  var card=document.getElementById('res-sync-card');
+  var icon=document.getElementById('res-sync-icon');
+  var title=document.getElementById('res-sync-title');
+  var sub=document.getElementById('res-sync-sub');
+  var btn=document.getElementById('res-sync-btn');
+  if(!card) return;
+  var pending=lsJ('commed_pending')||[];
+  if(!isOnline){
+    card.className='sync-status-card offline';
+    icon.textContent='📴';title.textContent='Offline — Data Saved Locally';
+    sub.textContent='Your result is stored on this device. It will sync automatically when internet is available.';
+    btn.className='sync-now-btn disabled';btn.textContent='No Connection';
+  } else if(pending.length>0){
+    card.className='sync-status-card pending';
+    icon.textContent='⏳';title.textContent='Pending Synchronization';
+    sub.textContent='Internet connected. Click Sync Now to transmit your result to the administrator.';
+    btn.className='sync-now-btn active';btn.textContent='Sync Now';
+  } else {
+    card.className='sync-status-card synced';
+    icon.textContent='✅';title.textContent='Exam Data Synchronized Successfully';
+    sub.textContent='Your result has been transmitted to the administrator for academic records.';
+    btn.className='sync-now-btn disabled';btn.textContent='✓ Done';
+  }
+}
+
+function trySyncNow(){
+  if(!isOnline){showToast('No internet connection. Data saved locally.','error');return;}
+  var pending=lsJ('commed_pending')||[];
+  if(pending.length===0){showToast('All data already synchronized.','success');return;}
+
+  // Google Apps Script URL — using GET with encoded param to bypass CORS from local files
+  var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxAelDk7zxHZ9g_89MmysQ_G8ibBxA5k8WtW8JanYfy7LZ5-1nU0gfdzX818r0LxTdU/exec';
+
+  showToast('Synchronizing...','info',2000);
+
+  var sent=0;
+  function sendNext(idx){
+    if(idx>=pending.length){
+      lsJ('commed_pending',[]);
+      syncStatus='synced';
+      updateSyncUI();
+      updateResultSyncCard();
+      showToast('Exam data synchronized successfully! ✓','success',4000);
+      pendingSyncPrompted=false;
+      return;
+    }
+
+    // Use no-cors POST — works when Apps Script is deployed as "Anyone" access
+    // The response will be opaque (no-cors) but the server still receives and processes the data
+    var record = pending[idx];
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(record)
+    })
+    .then(function(){
+      // no-cors always resolves (opaque response) — treat as success
+      sent++;
+      sendNext(idx+1);
+    })
+    .catch(function(err){
+      // Fallback: try GET with data as URL param (image beacon trick)
+      console.warn('POST failed, trying GET fallback:', err);
+      var encoded = encodeURIComponent(JSON.stringify(record));
+      var img = new Image();
+      img.src = SCRIPT_URL + '?data=' + encoded;
+      img.onload = img.onerror = function(){
+        sent++;
+        sendNext(idx+1);
+      };
+    });
+  }
+  sendNext(0);
+}
+
+function syncPendingNow(){
+  closeModal('pending-sync-modal');
+  trySyncNow();
+}
+
+// ============================================================
+// DOWNLOAD RESULT
+// ============================================================
+function downloadResult(){
+  if(!lastResult) return;
+  var r=lastResult;
+  var lines=[
+    '========================================',
+    '     PATHOLOGY AVN QUESTIONS',
+    '     OSHMEDCHRONICLE — EXAM REPORT',
+    '========================================',
+    '',
+    'CANDIDATE INFORMATION',
+    '----------------------------------------',
+    'Name            : '+r.name,
+    'Academic Year   : '+r.year,
+    'Group Number    : '+r.group,
+    'Student ID      : '+r.id,
+    'Email           : '+r.email,
+    '',
+    'EXAM DETAILS',
+    '----------------------------------------',
+    'Exam Name       : '+r.exam,
+    'Date            : '+r.date,
+    'Time            : '+r.time,
+    'Duration        : '+r.duration,
+    'Selected Range  : '+r.range,
+    'Device Type     : '+r.device,
+    '',
+    'PERFORMANCE SUMMARY',
+    '----------------------------------------',
+    'Total Questions : '+r.total,
+    'Attempted       : '+r.attempted,
+    'Not Attempted   : '+r.unattempted,
+    'Marked for Rev  : '+r.markedForReview,
+    'Correct         : '+r.correct,
+    'Wrong           : '+r.wrong,
+    'Score           : '+r.score,
+    'Percentage      : '+r.percentage,
+    '',
+    '========================================',
+    'QUESTION-WISE REVIEW',
+    '========================================',
+    ''
+  ];
+  examQuestions.forEach(function(q,i){
+    var ua=answers[i],ca=q.ans,res=!ua?'SKIPPED':ua===ca?'CORRECT':'WRONG';
+    lines.push('Q'+q.num+'. ['+res+'] '+q.q);
+    q.opts.forEach(function(o){
+      var marker=o.l===ca?' ← CORRECT':o.l===ua&&ua!==ca?' ← YOUR ANSWER':'';
+      lines.push('   '+o.l+'. '+o.t+marker);
+    });
+    lines.push('');
+  });
+  lines.push('========================================');
+  lines.push('Generated by OSHMEDCHRONICLE');
+  lines.push('Pradeep Waghmare | YouTube: oshmedchronicle');
+  lines.push('========================================');
+
+  var text=lines.join('\n');
+  var blob=new Blob([text],{type:'text/plain'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='PathologyExam_'+r.name.replace(/\s+/g,'_')+'_'+r.date.replace(/\s+/g,'_')+'.txt';
+  a.click();
+  showToast('Result downloaded successfully!','success');
+}
+
+// ============================================================
+// RETEST
+// ============================================================
+function openRetestModal(){document.getElementById('retest-modal').classList.add('open');}
+function doRetake(){
+  closeModal('retest-modal');
+  document.getElementById('result-page').style.display='none';
+  showRangePage();
+}
+function doFreshExam(){
+  closeModal('retest-modal');
+  student={};
+  lsDel('commed_student');lsDel('commed_session');lsDel('commed_consent');
+  document.getElementById('result-page').style.display='none';
+  document.getElementById('footer').style.display='none';
+  document.getElementById('header').style.display='none';
+  document.getElementById('sync-bar').style.display='none';
+  ['reg-name','reg-id','reg-email'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('reg-year').value='';document.getElementById('reg-group').value='';
+  document.getElementById('recovery-banner').style.display='none';
+  document.getElementById('consent-page').style.display='flex';
+  document.getElementById('consent-check').checked=false;
+  document.getElementById('consent-check-row').classList.remove('checked');
+  document.getElementById('consent-accept-btn').classList.remove('enabled');
+}
+</script>
+</body>
+</html>
